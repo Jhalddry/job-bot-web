@@ -7,72 +7,105 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Azeret+Mono:wght@500&display=swap">
 <style>
-:root {
-  --paper:#f1efe6; --card:#fbfaf5; --ink:#14231d; --soft:#5d6b63; --line:#d6d2c2;
-  --rail:#14231d; --rail-ink:#dfe8e1; --go:#e8531f; --ok:#1f7a4d; --warn:#9a5b00;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper:#0d1411; --card:#141f1a; --ink:#e6ede8; --soft:#8fa097; --line:#26352d; --rail:#08100c; --go:#ff6b35; --ok:#52c48c; --warn:#e3a53c; }
-}
+:root { color-scheme:light dark; --paper:#f3f1e8; --card:#fff; --soft-bg:#eceadf; --ink:#14231d; --soft:#56655d; --line:#ddd9c8; --field:#cfcbb9;
+  --rail:#12211b; --rail-ink:#dfe8e1; --go:#c4430f; --brand:#ff6b35; --ok:#1b6b45; --warn:#8a5200; --shadow:0 10px 30px #14231d14; }
+@media (prefers-color-scheme: dark) { :root { --paper:#0d1411; --card:#15201b; --soft-bg:#1f2d26; --ink:#e8efea; --soft:#9aaba1; --line:#27362e; --field:#35473e;
+  --rail:#08100c; --go:#d2501a; --ok:#5fd39c; --warn:#e9ad45; --shadow:none; } }
 * { box-sizing:border-box; }
-body { margin:0; font:15px/1.5 "Atkinson Hyperlegible", Verdana, sans-serif; color:var(--ink); background:var(--paper);
-  display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+body { margin:0; font:15px/1.55 "Atkinson Hyperlegible", Verdana, sans-serif; color:var(--ink); background:var(--paper);
+  display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh; }
 h1,h2,h3,.brand { font-family:"Bricolage Grotesque", "Trebuchet MS", sans-serif; line-height:1.15; margin:0; }
-.mono, .num { font-family:"Azeret Mono", Consolas, monospace; }
-nav { background:var(--rail); color:var(--rail-ink); padding:22px 14px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; }
-.brand { font-size:26px; font-weight:800; padding:0 10px 18px; }
-.brand i { color:var(--go); font-style:normal; }
-nav button { all:unset; cursor:pointer; display:flex; justify-content:space-between; padding:9px 10px; border-radius:8px; }
-nav button:hover { background:#ffffff12; }
-nav button[aria-current="true"] { background:var(--rail-ink); color:var(--rail); font-weight:700; }
-nav .sep { font-size:11px; opacity:.55; letter-spacing:.14em; padding:16px 10px 4px; }
-.mode { margin-top:auto; border:1px dashed #ffffff44; border-radius:10px; padding:10px; font-size:13px; }
-.mode.real { border-style:solid; border-color:var(--go); }
-main { padding:26px clamp(14px,3vw,36px) 60px; }
-.top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
-.top h1 { font-size:30px; margin-right:auto; }
-.btn, input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 13px; }
-.btn { cursor:pointer; transition:transform .12s, border-color .12s; }
-.btn:hover { border-color:var(--ink); } .btn:active { transform:translateY(1px); }
-.btn.go { background:var(--go); border-color:var(--go); color:#fff; font-weight:700; }
-.btn:disabled { opacity:.45; cursor:default; }
-:focus-visible { outline:3px solid var(--go); outline-offset:2px; }
-.banner { border:1px solid var(--go); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-.banner span { margin-right:auto; }
-.desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:18px; align-items:start; }
-.filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
-.filters input[type=search] { flex:1; min-width:140px; }
-.filters label { display:flex; gap:6px; align-items:center; }
-.row { display:grid; grid-template-columns:54px minmax(0,1fr); gap:12px; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;
-  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px; overflow-wrap:anywhere;
-  animation:in .35s both; }
-@keyframes in { from { opacity:0; transform:translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
-.row:hover { border-color:var(--ink); }
-.row[aria-current="true"] { border-color:var(--go); box-shadow:inset 4px 0 var(--go); }
-.num { font-size:19px; text-align:center; align-self:start; }
-.num::after { content:""; display:block; height:4px; margin-top:6px; border-radius:2px;
-  background:linear-gradient(90deg, var(--ok) var(--v), var(--line) var(--v)); }
-.row h3 { font-size:16px; font-weight:500; }
-.meta { color:var(--soft); font-size:13px; }
-.chip { display:inline-block; border:1px solid var(--line); border-radius:99px; padding:1px 9px; margin:6px 4px 0 0; font-size:12px; }
-.chip.ok { color:var(--ok); border-color:currentColor; } .chip.warn { color:var(--warn); border-color:currentColor; }
-.detail { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; overflow-wrap:anywhere; }
-.detail h2 { font-size:23px; }
-.actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
-.letter { white-space:pre-wrap; border-left:3px solid var(--go); padding:4px 0 4px 14px; font-size:14px; }
-details summary { cursor:pointer; font-weight:700; margin-top:14px; }
-.panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; max-width:760px; }
-.panel h2 { font-size:19px; margin-bottom:12px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
-.grid label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--soft); }
-.grid input { color:var(--ink); }
-pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consolas, monospace; }
-code { font-family:"Azeret Mono", Consolas, monospace; font-size:13px; word-break:break-all; }
-a { color:inherit; }
+.mono { font-family:"Azeret Mono", Consolas, monospace; }
+a { color:inherit; } code { font-family:"Azeret Mono", Consolas, monospace; font-size:13px; word-break:break-all; }
+:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
 [hidden] { display:none !important; }
-@media (max-width:900px) { .desk { grid-template-columns:1fr; } .detail { position:static; max-height:none; order:-1; } }
-@media (max-width:640px) { body { grid-template-columns:1fr; } nav { position:static; height:auto; flex-direction:row; flex-wrap:wrap; } nav .sep, .brand { display:none; } .mode { margin:0; } }
+
+nav { background:var(--rail); color:var(--rail-ink); padding:24px 14px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; overflow:auto; }
+.brand { font-size:28px; font-weight:800; padding:0 12px 14px; } .brand i { color:var(--brand); font-style:normal; }
+#stages { display:flex; flex-direction:column; gap:4px; }
+nav button { all:unset; box-sizing:border-box; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:44px; padding:0 12px; border-radius:10px; white-space:nowrap; }
+nav button:hover { background:#ffffff14; } nav button:focus-visible { outline:3px solid var(--brand); }
+nav button[aria-current="true"] { background:#e4ede7; color:#12211b; font-weight:700; }
+nav .sep { font-size:12px; color:#8fa397; letter-spacing:.14em; padding:18px 12px 4px; }
+.mode { margin-top:auto; border:1px dashed #ffffff44; border-radius:12px; padding:12px; font-size:13px; }
+.mode.real { border-style:solid; border-color:var(--brand); }
+
+main { padding:28px clamp(14px,3vw,32px) 60px; min-width:0; }
+.top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px; }
+.top h1 { font-size:34px; } .top #count { margin-right:auto; color:var(--soft); }
+.btn, input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--field); border-radius:12px; min-height:44px; padding:0 14px; }
+.btn { cursor:pointer; font-weight:700; transition:transform .12s, border-color .12s, filter .12s; }
+.btn:hover { border-color:var(--ink); } .btn:active { transform:translateY(1px); }
+.btn.go { background:var(--go); border-color:var(--go); color:#fff; } .btn.go:hover { filter:brightness(1.1); }
+.btn.link { background:none; border-color:transparent; text-decoration:underline; padding:0 6px; }
+.btn:disabled { opacity:.45; cursor:default; }
+input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:var(--go); }
+.banner { border:1px solid var(--go); border-radius:14px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.banner span { margin-right:auto; }
+
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+.toolbar input[type=search] { flex:1; min-width:220px; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
+.pill { position:relative; }
+.pill input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.pill span { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:99px; border:1px solid var(--field); background:var(--card); font-weight:700; font-size:14px; }
+.pill input:checked + span { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.pill input:checked + span::before { content:"✓"; }
+.pill input:focus-visible + span { outline:3px solid var(--brand); outline-offset:2px; }
+
+.desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:18px; align-items:start; }
+.row { display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:14px; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:10px; overflow-wrap:anywhere; animation:in .35s both;
+  transition:box-shadow .15s, transform .15s; }
+@keyframes in { from { opacity:0; transform:translateY(8px); } }
+.row:hover { box-shadow:var(--shadow); transform:translateY(-1px); }
+.row[aria-current="true"] { border-color:var(--go); box-shadow:0 0 0 1px var(--go); }
+.logo { width:48px; height:48px; border-radius:12px; background:var(--rail); color:#f3f1e8; display:flex; align-items:center; justify-content:center; font:800 20px "Bricolage Grotesque", sans-serif; }
+.row h3 { font-size:17px; font-weight:500; }
+.score { font-weight:700; font-size:13px; white-space:nowrap; color:var(--soft); } .score.high { color:var(--ok); }
+.meta { color:var(--soft); font-size:14px; }
+.chip { display:inline-block; background:var(--soft-bg); border-radius:6px; padding:2px 9px; margin:8px 6px 0 0; font-size:13px; }
+.chip.ok { color:var(--ok); font-weight:700; } .chip.warn { color:var(--warn); }
+
+.detail { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px; overflow-wrap:anywhere; }
+.detail h2 { font-size:28px; margin-bottom:4px; }
+.detail .actions { position:sticky; top:-26px; background:var(--card); display:flex; flex-wrap:wrap; gap:10px; padding:14px 0; margin-top:6px; border-bottom:1px solid var(--line); }
+.detail section { padding-top:8px; } .detail section h3 { font-size:18px; margin:12px 0 8px; }
+.detail .desc { white-space:pre-line; line-height:1.65; }
+.letter { white-space:pre-wrap; background:var(--soft-bg); border-radius:12px; padding:14px 16px; font-size:14px; }
+.back { display:none; }
+.empty { border:1px dashed var(--field); border-radius:16px; padding:32px 20px; text-align:center; color:var(--soft); }
+
+.panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:16px; max-width:760px; }
+.panel h2 { font-size:19px; margin-bottom:12px; }
+details.panel { max-width:none; padding:12px 18px; } details.panel summary { cursor:pointer; font-weight:700; min-height:28px; }
+.links { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:6px 16px; margin-top:10px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
+.grid label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--soft); } .grid input { color:var(--ink); }
+pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consolas, monospace; }
+
+#login { position:fixed; inset:0; z-index:99; display:flex; flex-wrap:wrap; overflow:auto; background:var(--paper); color:var(--ink); }
+#login .hero { flex:1 1 420px; background:var(--rail); color:#e4ede7; padding:clamp(28px,5vw,56px); display:flex; flex-direction:column; justify-content:space-between; gap:32px; }
+#login .hero h1 { font-size:clamp(34px,5vw,58px); font-weight:800; margin-bottom:16px; } #login .hero p { max-width:440px; font-size:18px; color:#b9c9bf; margin:0; }
+#login .side { flex:1 1 360px; display:flex; align-items:center; justify-content:center; padding:32px 24px; }
+#login form { width:min(360px,100%); display:flex; flex-direction:column; gap:16px; } #login h2 { font-size:32px; }
+#login label { display:flex; flex-direction:column; gap:6px; font-weight:700; } #login input { height:48px; }
+#login .btn { height:50px; } #login [role=alert] { color:var(--warn); min-height:22px; }
+
+@media (max-width:960px) {
+  .desk { grid-template-columns:1fr; }
+  .detail { display:none; }
+  body.open .detail { display:block; position:fixed; inset:0; z-index:20; max-height:none; border-radius:0; }
+  body.open .detail .actions { top:-26px; }
+  .back { display:inline-block; margin-bottom:12px; }
+}
+@media (max-width:720px) {
+  body { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; }
+  nav { position:sticky; z-index:10; height:auto; flex-direction:row; align-items:center; padding:8px; overflow-x:auto; }
+  #stages { flex-direction:row; } nav .sep, .brand, .mode { display:none; }
+  .row { grid-template-columns:minmax(0,1fr) auto; } .logo { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -89,6 +122,7 @@ a { color:inherit; }
 <main>
   <div class="top">
     <h1 id="title"></h1>
+    <span id="count"></span>
     <span class="meta" id="busy" role="status"></span>
     <button class="btn go" data-run="buscar">Buscar vacantes</button>
     <button class="btn" data-run="enviar" hidden>Enviar correos</button>
@@ -96,13 +130,19 @@ a { color:inherit; }
   <div class="banner" id="banner" hidden><span></span><button class="btn" data-view="datos">Completar ahora</button></div>
 
   <section data-page="jobs">
-    <div class="filters">
-      <input type="search" id="search" placeholder="Buscar puesto, empresa o fuente" aria-label="Buscar">
-      <label><input type="checkbox" id="home"> VE / RD</label>
-      <label><input type="checkbox" id="remoteonly" checked> Solo remoto confirmado</label>
-      <label><input type="checkbox" id="mailonly"> Se postulan por correo</label>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Buscar puesto, empresa o tecnología" aria-label="Buscar">
+      <select id="source" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
+      <select id="sort" aria-label="Orden"><option value="score">Mejor encaje</option><option value="date">Más recientes</option></select>
     </div>
-    <div class="panel" id="manual" hidden></div>
+    <div class="filters">
+      <label class="pill"><input type="checkbox" id="remoteonly" checked><span>Solo remoto</span></label>
+      <label class="pill"><input type="checkbox" id="home"><span>Venezuela / RD</span></label>
+      <label class="pill"><input type="checkbox" id="mailonly"><span>Por correo</span></label>
+      <label class="pill"><input type="checkbox" id="junior"><span>Junior</span></label>
+      <button type="button" class="btn link" id="clear" hidden>Limpiar filtros</button>
+    </div>
+    <details class="panel" id="manual" hidden></details>
     <div class="desk"><div id="list"></div><aside class="detail" id="detail"></aside></div>
   </section>
 
@@ -202,14 +242,25 @@ a { color:inherit; }
 
   function login() {
     if (document.getElementById("login")) return;
-    const box = document.createElement("form");
+    const box = document.createElement("div");
     box.id = "login";
-    box.style.cssText = "position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:12px;background:var(--bg, #101a16);color:inherit";
-    box.innerHTML = '<h1>job·bot</h1><label>Correo <input name="email" type="email" autocomplete="username" required></label><label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label><button class="btn go">Entrar</button><span role="alert"></span>';
-    box.onsubmit = async (event) => {
+    box.innerHTML = `<div class="hero"><div class="brand">job<i>·</i>bot</div>
+      <div><h1>Tu búsqueda,<br>ordenada.</h1><p>Las vacantes remotas y las de Venezuela y RD, revisadas cada día. Tú decides a cuáles postular.</p></div>
+      <p>Busca solo a las 9:00 · Nunca envía formularios</p></div>
+      <div class="side"><form><h2>Entrar</h2>
+      <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+      <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn go">Entrar</button><span role="alert"></span>
+      <span class="meta">Acceso privado: solo tu usuario puede ver los datos.</span></form></div>`;
+    const form = box.querySelector("form");
+    form.onsubmit = async (event) => {
       event.preventDefault();
-      const ok = await auth("password", { email: box.email.value, password: box.password.value });
-      if (ok) location.reload(); else box.querySelector("span").textContent = "Correo o contraseña incorrectos.";
+      const button = form.querySelector("button");
+      button.disabled = true; button.textContent = "Entrando…";
+      const ok = await auth("password", { email: form.elements.email.value, password: form.elements.password.value });
+      if (ok) return location.reload();
+      button.disabled = false; button.textContent = "Entrar";
+      form.querySelector("[role=alert]").textContent = "Correo o contraseña incorrectos.";
     };
     document.body.append(box);
   }
@@ -236,6 +287,7 @@ async function post(path, body = {}) {
 
 function show(next, nextStage) {
   view = next; if (nextStage) { stage = nextStage; selected = null; }
+  document.body.classList.remove("open");
   document.querySelectorAll("[data-page]").forEach((s) => (s.hidden = s.dataset.page !== view));
   if (view === "datos") loadSettings();
   render();
@@ -247,14 +299,19 @@ const chips = (job) => [
   job.emails.length > 0 && el("span", { className: "chip ok", textContent: "Tiene correo" }),
 ];
 
+const ago = (date) => {
+  if (!date) return "";
+  const days = Math.floor((Date.now() - new Date(date)) / 86400000);
+  return days <= 0 ? "hoy" : days === 1 ? "ayer" : `hace ${days} días`;
+};
+
 function row(job, i) {
-  const score = el("div", { className: "num", textContent: job.score });
-  score.style.setProperty("--v", Math.max(0, Math.min(100, job.score)) + "%");
-  const node = el("button", { className: "row", onclick: () => showDetail(job) },
-    score,
+  const node = el("button", { className: "row", onclick: () => { document.body.classList.add("open"); showDetail(job); } },
+    el("span", { className: "logo", textContent: (job.company.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase(), ariaHidden: "true" }),
     el("div", {}, el("h3", { textContent: job.title }),
-      el("div", { className: "meta", textContent: [job.company, job.source, job.publishedAt?.slice(0, 10)].filter(Boolean).join(" · ") }),
-      el("div", {}, ...chips(job))));
+      el("div", { className: "meta", textContent: [job.company, job.source, ago(job.publishedAt)].filter(Boolean).join(" · ") }),
+      el("div", {}, job.remote && el("span", { className: "chip ok", textContent: "Remoto" }), ...chips(job))),
+    el("span", { className: "score" + (job.score >= 60 ? " high" : ""), textContent: `${job.score} pts`, title: "Qué tanto encaja contigo" }));
   node.setAttribute("aria-current", job.id === selected);
   node.style.animationDelay = Math.min(i, 8) * 30 + "ms";
   node.dataset.id = job.id;
@@ -266,10 +323,12 @@ async function showDetail(job) {
   document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-current", r.dataset.id === selected));
   const mail = await post("/api/vista", { id: job.id });
   if (selected !== job.id) return;
-  const mark = (status) => async () => { await post("/api/marcar", { id: job.id, status }); selected = null; refresh(true); };
+  const close = () => document.body.classList.remove("open");
+  const mark = (status) => async () => { await post("/api/marcar", { id: job.id, status }); selected = null; close(); refresh(true); };
   $("#detail").replaceChildren(
+    el("button", { className: "btn back", textContent: "← Volver a la lista", onclick: close }),
     el("h2", { textContent: job.title }),
-    el("div", { className: "meta", textContent: `${job.company} · ${job.source}` }),
+    el("div", { className: "meta", textContent: [job.company, job.source, job.location, ago(job.publishedAt)].filter(Boolean).join(" · ") }),
     el("div", {}, ...chips(job)),
     el("div", { className: "actions" },
       el("button", { className: "btn go", textContent: "Abrir para postular ↗", onclick: async () => {
@@ -280,43 +339,58 @@ async function showDetail(job) {
       } }),
       el("button", { className: "btn", textContent: "Ya la envié", onclick: mark("enviada") }),
       el("button", { className: "btn", textContent: job.status === "descartada" ? "Recuperar" : "Descartar", onclick: mark(job.status === "descartada" ? "nueva" : "descartada") })),
-    job.emails.length
-      ? el("details", { open: true }, el("summary", { textContent: "Se postula por correo: esto se enviará" }),
-        el("p", { className: "meta", textContent: `Para: ${mail.to} · ${mail.subject}` }),
-        el("div", { className: "letter", textContent: mail.text }))
-      : el("p", { className: "meta", textContent: "Se postula en su página (formulario). No se envía correo." }),
-    el("details", { open: true }, el("summary", { textContent: "Descripción" }), el("p", { textContent: mail.description })));
+    el("section", {}, el("h3", { textContent: "Cómo se postula" }), job.emails.length
+      ? el("div", {}, el("p", { className: "meta", textContent: `Por correo, a ${mail.to} · ${mail.subject}` }), el("div", { className: "letter", textContent: mail.text }))
+      : el("p", { textContent: "En su página, con formulario. No se envía correo." })),
+    el("section", {}, el("h3", { textContent: "Descripción" }), el("p", { className: "desc", textContent: mail.description || "Sin descripción guardada: ábrela para leerla." })));
 }
+
+const FILTERS = ["remoteonly", "home", "mailonly", "junior"];
 
 function render() {
   const inStage = (j, s) => s === "local" ? j.local && ["nueva", "manual"].includes(j.status) : j.status === s;
   const count = (s) => state.jobs.filter((j) => inStage(j, s)).length;
   $("#stages").replaceChildren(...STAGES.map(([key, label]) => {
     const b = el("button", { onclick: () => show("jobs", key) }, el("span", { textContent: label }), el("span", { className: "mono", textContent: count(key) }));
-    b.style.width = "100%"; b.style.boxSizing = "border-box";
     b.setAttribute("aria-current", view === "jobs" && stage === key);
     return b;
   }));
   document.querySelectorAll("nav [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view));
   $("#title").textContent = view === "jobs" ? STAGES.find(([k]) => k === stage)[1] : TITLES[view];
 
+  const sources = [...new Set(state.jobs.map((j) => j.source))].sort();
+  const picked = $("#source").value;
+  if ($("#source").options.length !== sources.length + 1) {
+    $("#source").replaceChildren(el("option", { value: "", textContent: "Todas las fuentes" }), ...sources.map((v) => el("option", { value: v, textContent: v })));
+    $("#source").value = picked;
+  }
   const text = $("#search").value.toLowerCase();
+  const byDate = $("#sort").value === "date";
   const jobs = state.jobs.filter((j) => inStage(j, stage)
-      && (!$("#home").checked || j.reasons.some((r) => r.includes("Venezuela")))
+      && (!$("#home").checked || j.local || j.reasons.some((r) => r.includes("Venezuela")))
       && (!$("#mailonly").checked || j.emails.length)
       && (!$("#remoteonly").checked || j.remote)
-      && `${j.title} ${j.company} ${j.source}`.toLowerCase().includes(text))
-    .sort((a, b) => b.score - a.score);
+      && (!$("#junior").checked || /\b(junior|jr|trainee)\b/i.test(j.title))
+      && (!$("#source").value || j.source === $("#source").value)
+      && `${j.title} ${j.company} ${j.source} ${j.reasons.join(" ")}`.toLowerCase().includes(text))
+    .sort((a, b) => byDate ? String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")) : b.score - a.score);
+  $("#count").textContent = view === "jobs" ? `${jobs.length} ${jobs.length === 1 ? "vacante" : "vacantes"}` : "";
+  $("#clear").hidden = !(text || $("#source").value || FILTERS.some((id) => id !== "remoteonly" && $("#" + id).checked));
   $("#list").replaceChildren(...jobs.slice(0, 200).map(row));
-  $("#manual").hidden = stage !== "local";
-  $("#manual").replaceChildren(el("p", { textContent: "Sitios que el bot no puede leer o conviene revisar tú. Si creas allí una alerta por correo, job-bot la lee y añade las vacantes:" }),
-    ...(state.manuales ?? []).map((m) => el("div", {}, el("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", textContent: m.nombre }),
-      el("span", { className: "meta", textContent: m.nota ? ` · ${m.nota}` : "" }))));
-  if (!jobs.length) $("#list").append(el("p", { className: "meta", textContent: "Nada aquí todavía. Pulsa «Buscar vacantes» o cambia los filtros." }));
+  if (!jobs.length) $("#list").append(el("p", { className: "empty", textContent: count(stage) ? "Ninguna coincide con los filtros. Desmarca «Solo remoto» o limpia la búsqueda." : "Nada aquí todavía." }));
+
+  $("#manual").hidden = stage !== "local" || view !== "jobs";
+  if (!$("#manual").dataset.n || Number($("#manual").dataset.n) !== (state.manuales ?? []).length) {
+    $("#manual").dataset.n = (state.manuales ?? []).length;
+    $("#manual").replaceChildren(el("summary", { textContent: "Otros sitios para revisar tú" }),
+      el("p", { className: "meta", textContent: "El bot no puede leerlos. Ábrelos y guarda las vacantes con la extensión." }),
+      el("div", { className: "links" }, ...(state.manuales ?? []).map((m) => el("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", textContent: m.nombre }))));
+  }
   if (!jobs.some((j) => j.id === selected)) {
     selected = null;
-    $("#detail").replaceChildren(el("p", { className: "meta", textContent: "Elige una vacante para ver la carta, la descripción y postular." }));
-    if (view === "jobs" && jobs[0] && innerWidth > 900) showDetail(jobs[0]);
+    document.body.classList.remove("open");
+    $("#detail").replaceChildren(el("p", { className: "empty", textContent: "Elige una vacante para ver la descripción y postular." }));
+    if (view === "jobs" && jobs[0] && innerWidth > 960) showDetail(jobs[0]);
   }
   $("#mode").className = "mode" + (state.modoReal ? " real" : "");
   $("#mode").textContent = state.modoReal ? "● Correos reales activados" : "○ Modo prueba: no se envía nada";
@@ -379,7 +453,8 @@ document.querySelectorAll("[data-run]").forEach((b) => (b.onclick = async () => 
   await post("/api/" + b.dataset.run);
   refresh(true);
 }));
-["#home", "#mailonly", "#remoteonly", "#search"].forEach((s) => ($(s).oninput = render));
+["#home", "#mailonly", "#remoteonly", "#junior", "#source", "#sort", "#search"].forEach((s) => ($(s).oninput = render));
+$("#clear").onclick = () => { $("#search").value = ""; $("#source").value = ""; ["#home", "#mailonly", "#junior"].forEach((s) => ($(s).checked = false)); render(); };
 $("#copy").onclick = async () => { await navigator.clipboard.writeText($("#cmd").textContent); $("#copy").textContent = "Copiado"; };
 refresh(true); getSettings();
 setInterval(refresh, 3000);
