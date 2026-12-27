@@ -26,6 +26,7 @@ a { color:inherit; } code { font-size:14px; word-break:break-all; }
 input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:var(--go); }
 kbd { font:700 12px/1 monospace; border:1px solid currentColor; border-radius:5px; padding:3px 6px; opacity:.7; margin-left:8px; }
 .meta { color:var(--soft); font-size:14px; }
+.only-mobile { display:none; }
 
 header { position:sticky; top:0; z-index:10; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
 header .in { max-width:1120px; margin:auto; display:flex; align-items:center; gap:6px; padding:10px 20px; flex-wrap:wrap; }
@@ -102,7 +103,8 @@ pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
 #login label { display:flex; flex-direction:column; gap:6px; font-weight:700; } #login input { height:50px; } #login [role=alert] { color:var(--warn); }
 
 @media (max-width:640px) {
-  header .in { padding:8px 12px; } .brand { margin-right:auto; } header nav { order:3; width:100%; display:flex; gap:4px; } header .spacer { margin-left:0; } #theme { display:none; }
+  header .in { padding:6px 12px; gap:4px; } .brand { font-size:20px; margin-right:4px; } .tab { padding:0 12px; } #theme, header .in > [data-run], #busy { display:none !important; } .more { margin-left:auto; } .only-mobile { display:inline-block; }
+  .toolbar select { flex:1; min-width:0; }
   main { padding:16px 12px 90px; } .item { flex-wrap:wrap; } .item .open { flex-basis:100%; } .item .acts { margin-left:auto; }
   .dock .btn { flex:1; padding:0 8px; font-size:15px; } kbd { display:none; }
 }
@@ -121,6 +123,9 @@ pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
   <button class="btn" data-run="buscar">Buscar ahora</button>
   <button class="btn quiet" id="theme" aria-label="Cambiar entre claro y oscuro">◐</button>
   <details class="more" id="more"><summary aria-label="Más opciones">•••</summary><div>
+    <button class="btn quiet only-mobile" data-run="buscar">Buscar ahora</button>
+    <button class="btn quiet only-mobile" data-run="enviar" hidden>Enviar correos</button>
+    <button class="btn quiet only-mobile" id="theme2">Tema claro / oscuro</button>
     <button class="btn quiet" data-view="datos">Mis datos</button>
     <button class="btn quiet" data-view="auto">Automático</button>
     <button class="btn quiet" data-view="log">Actividad</button>
@@ -179,7 +184,7 @@ pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
 
   <section data-page="auto" hidden>
     <div class="panel"><h2>Qué hace solo</h2>
-      <p><b>Cada día:</b> busca, filtra y revisa rebotes. Solo escribe correos a las ofertas <b>sin formulario</b> que piden el CV por correo (máximo 10, y solo en modo real). Las demás se postulan en su página.</p>
+      <p><b>Cada día a las 9:00</b> (en GitHub, con la PC apagada): busca, filtra y revisa rebotes. Solo escribe correos a las ofertas <b>sin formulario</b> que piden el CV por correo (máximo 10, y solo en modo real). Las demás se postulan en su página.</p>
       <p><b>Formularios:</b> se abren en tu navegador. Pulsa el icono de la extensión job-bot (o Alt+Shift+F) para llenarlos. Tú resuelves el CAPTCHA y envías.</p>
       <p class="meta">Instalar una vez: abre <code>brave://extensions</code>, activa «Modo de desarrollador», pulsa «Cargar descomprimida» y elige la carpeta <code>Documents\job-bot\extension</code>.</p>
       <p><b>No toca:</b> LinkedIn, Indeed, términos ni botones de enviar.</p>
@@ -240,9 +245,10 @@ pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
     const job = row.data;
     if (path === "/api/vista") return reply({ description: job.description, to: job.mail?.to ?? "", subject: job.mail?.subject ?? "", text: job.mail?.text ?? "" });
     if (path === "/api/marcar") {
-      if (body.status === "formulario" && !["nueva", "manual"].includes(job.status)) return reply({ ok: true });
+      if (body.auto && !["nueva", "manual"].includes(job.status)) return reply({ ok: true });
       job.status = body.status;
-      if (body.status === "enviada") job.sentAt = new Date().toISOString();
+      if (body.status === "enviada") job.sentAt ??= new Date().toISOString();
+      else if (body.status !== "rebotada") delete job.sentAt;
       await db(`jobs?id=eq.${encodeURIComponent(body.id)}`, { method: "PATCH", body: JSON.stringify({ data: job }) });
       return reply({ ok: true });
     }
@@ -305,17 +311,18 @@ const ago = (date) => {
 const inStage = (j, s) => s === "local" ? j.local && ["nueva", "manual"].includes(j.status) : j.status === s;
 const byScore = (a, b) => b.score - a.score;
 const facts = (job) => [job.company, job.source, ago(job.publishedAt)].filter(Boolean).join(" · ");
+const SHORT = { "El título pide un stack que no es tu fuerte": "Otro stack", "No dice remoto: puede ser presencial": "Modalidad sin confirmar", "Ya contactaste a esta empresa": "Ya contactada", "Trae instrucciones especiales: léela antes de postular": "Instrucciones especiales" };
 const tags = (job) => [
   job.remote && el("span", { className: "tag ok", textContent: "Remoto" }),
   job.local && el("span", { className: "tag", textContent: "Venezuela / RD" }),
   job.emails.length > 0 && el("span", { className: "tag ok", textContent: "Por correo" }),
   ...job.reasons.filter((r) => r.startsWith("Stack") || r === "Junior").map((r) => el("span", { className: "tag", textContent: r.replace("Stack: ", "") })),
-  ...job.warnings.map((w) => el("span", { className: "tag warn", textContent: w })),
+  ...job.warnings.map((w) => el("span", { className: "tag warn", title: w, textContent: SHORT[w] ?? w })),
 ];
 
 // Cambia el estado al instante y permite deshacer.
 let toastTimer;
-async function mark(job, status, message) {
+async function mark(job, status, message, auto) {
   const before = job.status;
   job.status = status;
   render();
@@ -328,12 +335,18 @@ async function mark(job, status, message) {
     $("#toast").hidden = false;
     toastTimer = setTimeout(() => ($("#toast").hidden = true), 6000);
   }
-  await post("/api/marcar", { id: job.id, status });
+  const result = await post("/api/marcar", { id: job.id, status, auto }).catch(() => ({ error: true }));
+  if (result.error) {
+    last = ""; await refresh(true).catch(() => {});
+    $("#toast").replaceChildren(el("span", { textContent: "No se pudo guardar. Revisa la conexión." }));
+    $("#toast").hidden = false;
+    toastTimer = setTimeout(() => ($("#toast").hidden = true), 6000);
+  }
 }
 function apply(job) {
   if (!/^https?:\/\//.test(job.url)) return;
   window.open(job.url, "_blank", "noopener"); // pestaña normal de tu navegador
-  if (["nueva", "manual"].includes(job.status)) mark(job, "formulario", "Abierta. Cuando la envíes, márcala.");
+  if (["nueva", "manual"].includes(job.status)) mark(job, "formulario", "Abierta. Cuando la envíes, márcala.", true);
 }
 const discard = (job) => mark(job, "descartada", "Descartada.");
 const sent = (job) => mark(job, "enviada", "Marcada como enviada.");
@@ -366,7 +379,7 @@ async function body(job) {
       ? el("div", {}, el("p", { className: "meta", textContent: `Por correo, a ${info.to} · ${info.subject}` }), el("div", { className: "letter", textContent: info.text }))
       : el("p", { textContent: "En su página, con formulario. No se envía correo." }),
     el("h3", { textContent: "Descripción" }),
-    el("p", { className: "desc", textContent: info.description || "Sin descripción guardada: ábrela para leerla." }),
+    el("p", { className: "desc", textContent: info.description && !/^(Alerta|Guardada)/.test(job.source) ? info.description : "De esta vacante solo llegó el resumen. Pulsa «Postular» para leerla completa." }),
   ];
 }
 
@@ -390,6 +403,7 @@ async function openDetail(job) {
 function startFocus() {
   queue = state.jobs.filter((j) => j.status === "nueva" && j.remote).sort(byScore);
   position = 0;
+  document.activeElement?.blur(); // que Enter sea "Postular" y no repita el boton anterior
   showFocus();
 }
 function closeFocus() { queue = null; $("#focus").hidden = true; }
@@ -447,7 +461,7 @@ function render() {
   const fresh = state.jobs.filter((j) => j.status === "nueva" && j.remote);
 
   if (view === "home") {
-    $("#headline").replaceChildren(...(fresh.length ? ["Tienes ", el("em", { textContent: `${fresh.length} vacantes remotas` }), " por revisar"] : ["Estás al día. ", el("em", { textContent: "Nada pendiente." })]));
+    $("#headline").replaceChildren(...(fresh.length ? ["Tienes ", el("em", { textContent: fresh.length === 1 ? "1 vacante remota" : `${fresh.length} vacantes remotas` }), " por revisar"] : ["Estás al día. ", el("em", { textContent: "Nada pendiente." })]));
     $("#sub").textContent = `${count("enviada")} enviadas hasta ahora. El bot busca cada día a las 9:00.`;
     $("#start").hidden = !fresh.length;
     $("#stats").replaceChildren(...[["local", "en Venezuela / RD"], ["formulario", "abiertas sin enviar"], ["manual", "piden algo más"], ["enviada", "enviadas"]].map(([key, label]) =>
@@ -483,9 +497,7 @@ function render() {
 
   $("#mode").textContent = state.modoReal ? "● Correos reales activados" : "○ Modo prueba: no se envía nada";
   const byMail = state.jobs.filter((j) => j.status === "nueva" && j.emails.length).length;
-  const send = $('[data-run="enviar"]');
-  send.hidden = !byMail;
-  send.textContent = `Enviar correos (${byMail})`;
+  document.querySelectorAll('[data-run="enviar"]').forEach((send) => { send.hidden = !byMail; send.textContent = `Enviar correos (${byMail})`; });
   $("#busy").textContent = state.busy ? state.busy + "…" : "";
   document.querySelectorAll("[data-run]").forEach((b) => (b.disabled = !!state.busy));
   $("#log").textContent = state.log.join("\n") || "Sin actividad todavía.";
@@ -538,7 +550,7 @@ $("#form").onsubmit = async (e) => {
 
 const theme = (name) => { document.documentElement.dataset.theme = name; localStorage.setItem("jobbot-tema", name); };
 theme(localStorage.getItem("jobbot-tema") || "light");
-$("#theme").onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#theme").onclick = $("#theme2").onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("#start").onclick = startFocus;
 $("#scrim").onclick = closeDetail;
 document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => show(b.dataset.view)));
@@ -551,9 +563,10 @@ document.querySelectorAll("[data-run]").forEach((b) => (b.onclick = async () => 
 $("#clear").onclick = () => { $("#search").value = ""; $("#source").value = ""; FILTERS.slice(1).forEach((id) => ($("#" + id).checked = false)); render(); };
 
 addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (e.key === "Escape") { closeFocus(); closeDetail(); return; }
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "Enter" && /BUTTON|A|SUMMARY/.test(document.activeElement.tagName)) return;
   if (queue?.[position]) {
     const job = queue[position], k = e.key.toLowerCase();
     if (k === "x") step(() => discard(job));
@@ -563,8 +576,8 @@ addEventListener("keydown", (e) => {
   } else if (e.key === "/") { e.preventDefault(); show("jobs"); $("#search").focus(); }
 });
 
-refresh(true); getSettings();
-setInterval(refresh, window.JOB_BOT ? 60000 : 3000); // en la nube no hace falta preguntar tan seguido
+refresh(true).catch(() => { $("#headline").textContent = "No pude cargar tus vacantes."; $("#sub").textContent = "Revisa tu conexión y recarga la página."; }); getSettings();
+setInterval(() => { if (!document.hidden) refresh(); }, window.JOB_BOT ? 60000 : 3000); // en la nube no hace falta preguntar tan seguido
 </script>
 </body>
 </html>
