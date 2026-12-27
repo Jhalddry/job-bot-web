@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>job-bot · mesa de despacho</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Azeret+Mono:wght@500&display=swap">
+<style>
+:root {
+  --paper:#f1efe6; --card:#fbfaf5; --ink:#14231d; --soft:#5d6b63; --line:#d6d2c2;
+  --rail:#14231d; --rail-ink:#dfe8e1; --go:#e8531f; --ok:#1f7a4d; --warn:#9a5b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper:#0d1411; --card:#141f1a; --ink:#e6ede8; --soft:#8fa097; --line:#26352d; --rail:#08100c; --go:#ff6b35; --ok:#52c48c; --warn:#e3a53c; }
+}
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 "Atkinson Hyperlegible", Verdana, sans-serif; color:var(--ink); background:var(--paper);
+  display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+h1,h2,h3,.brand { font-family:"Bricolage Grotesque", "Trebuchet MS", sans-serif; line-height:1.15; margin:0; }
+.mono, .num { font-family:"Azeret Mono", Consolas, monospace; }
+nav { background:var(--rail); color:var(--rail-ink); padding:22px 14px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; }
+.brand { font-size:26px; font-weight:800; padding:0 10px 18px; }
+.brand i { color:var(--go); font-style:normal; }
+nav button { all:unset; cursor:pointer; display:flex; justify-content:space-between; padding:9px 10px; border-radius:8px; }
+nav button:hover { background:#ffffff12; }
+nav button[aria-current="true"] { background:var(--rail-ink); color:var(--rail); font-weight:700; }
+nav .sep { font-size:11px; opacity:.55; letter-spacing:.14em; padding:16px 10px 4px; }
+.mode { margin-top:auto; border:1px dashed #ffffff44; border-radius:10px; padding:10px; font-size:13px; }
+.mode.real { border-style:solid; border-color:var(--go); }
+main { padding:26px clamp(14px,3vw,36px) 60px; }
+.top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
+.top h1 { font-size:30px; margin-right:auto; }
+.btn, input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 13px; }
+.btn { cursor:pointer; transition:transform .12s, border-color .12s; }
+.btn:hover { border-color:var(--ink); } .btn:active { transform:translateY(1px); }
+.btn.go { background:var(--go); border-color:var(--go); color:#fff; font-weight:700; }
+.btn:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:3px solid var(--go); outline-offset:2px; }
+.banner { border:1px solid var(--go); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.banner span { margin-right:auto; }
+.desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:18px; align-items:start; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.filters input[type=search] { flex:1; min-width:140px; }
+.filters label { display:flex; gap:6px; align-items:center; }
+.row { display:grid; grid-template-columns:54px minmax(0,1fr); gap:12px; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px; overflow-wrap:anywhere;
+  animation:in .35s both; }
+@keyframes in { from { opacity:0; transform:translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+.row:hover { border-color:var(--ink); }
+.row[aria-current="true"] { border-color:var(--go); box-shadow:inset 4px 0 var(--go); }
+.num { font-size:19px; text-align:center; align-self:start; }
+.num::after { content:""; display:block; height:4px; margin-top:6px; border-radius:2px;
+  background:linear-gradient(90deg, var(--ok) var(--v), var(--line) var(--v)); }
+.row h3 { font-size:16px; font-weight:500; }
+.meta { color:var(--soft); font-size:13px; }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:99px; padding:1px 9px; margin:6px 4px 0 0; font-size:12px; }
+.chip.ok { color:var(--ok); border-color:currentColor; } .chip.warn { color:var(--warn); border-color:currentColor; }
+.detail { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; overflow-wrap:anywhere; }
+.detail h2 { font-size:23px; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.letter { white-space:pre-wrap; border-left:3px solid var(--go); padding:4px 0 4px 14px; font-size:14px; }
+details summary { cursor:pointer; font-weight:700; margin-top:14px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; max-width:760px; }
+.panel h2 { font-size:19px; margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
+.grid label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--soft); }
+.grid input { color:var(--ink); }
+pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consolas, monospace; }
+code { font-family:"Azeret Mono", Consolas, monospace; font-size:13px; word-break:break-all; }
+a { color:inherit; }
+[hidden] { display:none !important; }
+@media (max-width:900px) { .desk { grid-template-columns:1fr; } .detail { position:static; max-height:none; order:-1; } }
+@media (max-width:640px) { body { grid-template-columns:1fr; } nav { position:static; height:auto; flex-direction:row; flex-wrap:wrap; } nav .sep, .brand { display:none; } .mode { margin:0; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">job<i>·</i>bot</div>
+  <div class="sep">VACANTES</div>
+  <div id="stages"></div>
+  <div class="sep">BOT</div>
+  <button data-view="datos">Mis datos</button>
+  <button data-view="auto">Automático</button>
+  <button data-view="log">Actividad</button>
+  <div class="mode" id="mode"></div>
+</nav>
+<main>
+  <div class="top">
+    <h1 id="title"></h1>
+    <span class="meta" id="busy" role="status"></span>
+    <button class="btn go" data-run="buscar">Buscar vacantes</button>
+    <button class="btn" data-run="enviar" hidden>Enviar correos</button>
+  </div>
+  <div class="banner" id="banner" hidden><span></span><button class="btn" data-view="datos">Completar ahora</button></div>
+
+  <section data-page="jobs">
+    <div class="filters">
+      <input type="search" id="search" placeholder="Buscar puesto, empresa o fuente" aria-label="Buscar">
+      <label><input type="checkbox" id="home"> VE / RD</label>
+      <label><input type="checkbox" id="remoteonly" checked> Solo remoto confirmado</label>
+      <label><input type="checkbox" id="mailonly"> Se postulan por correo</label>
+    </div>
+    <div class="panel" id="manual" hidden></div>
+    <div class="desk"><div id="list"></div><aside class="detail" id="detail"></aside></div>
+  </section>
+
+  <section data-page="datos" hidden>
+    <form id="form">
+      <div class="panel"><h2>Quién eres</h2><div class="grid" id="f-perfil"></div></div>
+      <div class="panel"><h2>Qué pides</h2><div class="grid" id="f-pago"></div></div>
+      <div class="panel"><h2>Tu correo</h2>
+        <div class="grid">
+          <label>Gmail personal<input name="gmailUser" type="email" autocomplete="off"></label>
+          <label>Contraseña de aplicación<input name="gmailPassword" type="password" autocomplete="new-password"></label>
+        </div>
+        <p class="meta">Créala en <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">myaccount.google.com/apppasswords</a> (requiere verificación en dos pasos). Se guarda solo en <code>.env</code> de tu PC.</p>
+        <label><input type="checkbox" name="modoReal"> Enviar correos de verdad (sin marcar: modo prueba)</label>
+      </div>
+      <p class="meta" id="cvinfo"></p>
+      <button class="btn go">Guardar datos</button> <span class="meta" id="saved" role="status"></span>
+    </form>
+  </section>
+
+  <section data-page="auto" hidden>
+    <div class="panel"><h2>Qué hace solo</h2>
+      <p><b>Cada día:</b> busca, filtra y revisa rebotes. Solo escribe correos a las ofertas <b>sin formulario</b> que piden el CV por correo (máximo 10, y solo en modo real). Las demás se postulan en su página.</p>
+      <p><b>Formularios:</b> se abren en tu navegador. Pulsa el icono de la extensión job-bot (o Alt+Shift+F) para llenarlos. Tú resuelves el CAPTCHA y envías.</p>
+      <p class="meta">Instalar una vez: abre <code>brave://extensions</code>, activa «Modo de desarrollador», pulsa «Cargar descomprimida» y elige la carpeta <code>Documents\job-bot\extension</code>.</p>
+      <p><b>No toca:</b> LinkedIn, Indeed, términos ni botones de enviar.</p>
+    </div>
+    <div class="panel"><h2>Que corra cada día a las 9:00</h2>
+      <p>Pega esto una vez en PowerShell. La PC debe estar encendida (si no, corre al encenderla).</p>
+      <p><code id="cmd">powershell -ExecutionPolicy Bypass -File "$HOME\Documents\job-bot\programar.ps1"</code></p>
+      <button class="btn" type="button" id="copy">Copiar comando</button>
+    </div>
+  </section>
+
+  <section data-page="log" hidden><div class="panel"><pre id="log"></pre></div>
+    <button class="btn" data-run="rebotes">Revisar rebotes</button></section>
+</main>
+<style>[data-view="datos"],[data-view="auto"],[data-run],#banner,#mode{display:none!important}</style>
+<script>window.JOB_BOT={"url":"https://rvjpovsgkwcowmnnliqb.supabase.co","key":"sb_publishable_-427Tn2E8EU03sAhsWJ77g_kB_7CAFW"};
+// Version en la nube: la misma interfaz, pero /api/... se responde desde Supabase con tu sesion.
+(() => {
+  const { url, key } = window.JOB_BOT;
+  const real = window.fetch.bind(window);
+  const session = () => JSON.parse(localStorage.getItem("jobbot-sesion") || "null");
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+  async function auth(grant, body) {
+    const res = await real(`${url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) return null;
+    const data = await res.json();
+    localStorage.setItem("jobbot-sesion", JSON.stringify({ access: data.access_token, refresh: data.refresh_token }));
+    return data;
+  }
+
+  async function db(path, init = {}) {
+    const call = () => real(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: key, Authorization: `Bearer ${session()?.access}`, "Content-Type": "application/json" } });
+    let res = await call();
+    if (res.status === 401 && session() && (await auth("refresh_token", { refresh_token: session().refresh }))) res = await call();
+    if (res.status === 401) { localStorage.removeItem("jobbot-sesion"); login(); }
+    if (!res.ok) throw new Error("Supabase " + res.status);
+    return res.status === 204 ? null : res.json();
+  }
+
+  async function estado() {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const page = await db(`jobs?select=data&order=id&limit=1000&offset=${from}`);
+      rows.push(...page);
+      if (page.length < 1000) break;
+    }
+    const state = Object.fromEntries((await db("state?select=key,data")).map((r) => [r.key, r.data]));
+    return { jobs: rows.map(({ data: { description, mail, ...job } }) => job), log: (state.log ?? []).slice(-60).reverse(), manuales: state.manuales ?? [], busy: "", modoReal: false };
+  }
+
+  async function handle(path, body) {
+    if (path === "/api/estado") return reply(await estado());
+    if (path === "/api/ajustes") return reply({ perfil: {}, gmailUser: "-", hasPassword: true, modoReal: false, cv: {} });
+    const [row] = await db(`jobs?select=data&id=eq.${encodeURIComponent(body.id)}`);
+    if (!row) return reply({ error: "vacante no encontrada" }, 404);
+    const job = row.data;
+    if (path === "/api/vista") return reply({ description: job.description, to: job.mail?.to ?? "", subject: job.mail?.subject ?? "", text: job.mail?.text ?? "" });
+    if (path === "/api/marcar") {
+      if (body.status === "formulario" && !["nueva", "manual"].includes(job.status)) return reply({ ok: true });
+      job.status = body.status;
+      if (body.status === "enviada") job.sentAt = new Date().toISOString();
+      await db(`jobs?id=eq.${encodeURIComponent(body.id)}`, { method: "PATCH", body: JSON.stringify({ data: job }) });
+      return reply({ ok: true });
+    }
+    return reply({ error: "Esto solo funciona en tu PC" }, 400);
+  }
+
+  window.fetch = (input, init) => {
+    if (typeof input !== "string" || !input.startsWith("/api/")) return real(input, init);
+    if (!session()) { login(); return new Promise(() => {}); }
+    return handle(input, init?.body ? JSON.parse(init.body) : {});
+  };
+
+  function login() {
+    if (document.getElementById("login")) return;
+    const box = document.createElement("form");
+    box.id = "login";
+    box.style.cssText = "position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:12px;background:var(--bg, #101a16);color:inherit";
+    box.innerHTML = '<h1>job·bot</h1><label>Correo <input name="email" type="email" autocomplete="username" required></label><label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label><button class="btn go">Entrar</button><span role="alert"></span>';
+    box.onsubmit = async (event) => {
+      event.preventDefault();
+      const ok = await auth("password", { email: box.email.value, password: box.password.value });
+      if (ok) location.reload(); else box.querySelector("span").textContent = "Correo o contraseña incorrectos.";
+    };
+    document.body.append(box);
+  }
+})();
+</script>
+<script>
+const $ = (s) => document.querySelector(s);
+const STAGES = [["local","Venezuela / RD"],["nueva","Nuevas"],["manual","Requieren algo más"],["formulario","Formulario abierto"],["enviada","Enviadas"],["rebotada","Rebotadas"],["descartada","Descartadas"]];
+const TITLES = { datos:"Mis datos", auto:"Automático", log:"Actividad" };
+let state = { jobs: [], log: [] }, view = "jobs", stage = "nueva", selected = null;
+
+// Todo texto externo entra con textContent, nunca como HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+async function post(path, body = {}) {
+  const res = await fetch(path, { method: "POST", headers: { "x-job-bot": "1" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) alert(data.error);
+  return data;
+}
+
+function show(next, nextStage) {
+  view = next; if (nextStage) { stage = nextStage; selected = null; }
+  document.querySelectorAll("[data-page]").forEach((s) => (s.hidden = s.dataset.page !== view));
+  if (view === "datos") loadSettings();
+  render();
+}
+
+const chips = (job) => [
+  ...job.reasons.map((r) => el("span", { className: "chip" + (r.includes("Venezuela") ? " ok" : ""), textContent: r })),
+  ...job.warnings.map((w) => el("span", { className: "chip warn", textContent: w })),
+  job.emails.length > 0 && el("span", { className: "chip ok", textContent: "Tiene correo" }),
+];
+
+function row(job, i) {
+  const score = el("div", { className: "num", textContent: job.score });
+  score.style.setProperty("--v", Math.max(0, Math.min(100, job.score)) + "%");
+  const node = el("button", { className: "row", onclick: () => showDetail(job) },
+    score,
+    el("div", {}, el("h3", { textContent: job.title }),
+      el("div", { className: "meta", textContent: [job.company, job.source, job.publishedAt?.slice(0, 10)].filter(Boolean).join(" · ") }),
+      el("div", {}, ...chips(job))));
+  node.setAttribute("aria-current", job.id === selected);
+  node.style.animationDelay = Math.min(i, 8) * 30 + "ms";
+  node.dataset.id = job.id;
+  return node;
+}
+
+async function showDetail(job) {
+  selected = job.id;
+  document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-current", r.dataset.id === selected));
+  const mail = await post("/api/vista", { id: job.id });
+  if (selected !== job.id) return;
+  const mark = (status) => async () => { await post("/api/marcar", { id: job.id, status }); selected = null; refresh(true); };
+  $("#detail").replaceChildren(
+    el("h2", { textContent: job.title }),
+    el("div", { className: "meta", textContent: `${job.company} · ${job.source}` }),
+    el("div", {}, ...chips(job)),
+    el("div", { className: "actions" },
+      el("button", { className: "btn go", textContent: "Abrir para postular ↗", onclick: async () => {
+        if (!/^https?:\/\//.test(job.url)) return;
+        window.open(job.url, "_blank", "noopener"); // pestaña normal de tu navegador
+        if (["nueva", "manual"].includes(job.status)) await post("/api/marcar", { id: job.id, status: "formulario" });
+        refresh(true);
+      } }),
+      el("button", { className: "btn", textContent: "Ya la envié", onclick: mark("enviada") }),
+      el("button", { className: "btn", textContent: job.status === "descartada" ? "Recuperar" : "Descartar", onclick: mark(job.status === "descartada" ? "nueva" : "descartada") })),
+    job.emails.length
+      ? el("details", { open: true }, el("summary", { textContent: "Se postula por correo: esto se enviará" }),
+        el("p", { className: "meta", textContent: `Para: ${mail.to} · ${mail.subject}` }),
+        el("div", { className: "letter", textContent: mail.text }))
+      : el("p", { className: "meta", textContent: "Se postula en su página (formulario). No se envía correo." }),
+    el("details", { open: true }, el("summary", { textContent: "Descripción" }), el("p", { textContent: mail.description })));
+}
+
+function render() {
+  const inStage = (j, s) => s === "local" ? j.local && ["nueva", "manual"].includes(j.status) : j.status === s;
+  const count = (s) => state.jobs.filter((j) => inStage(j, s)).length;
+  $("#stages").replaceChildren(...STAGES.map(([key, label]) => {
+    const b = el("button", { onclick: () => show("jobs", key) }, el("span", { textContent: label }), el("span", { className: "mono", textContent: count(key) }));
+    b.style.width = "100%"; b.style.boxSizing = "border-box";
+    b.setAttribute("aria-current", view === "jobs" && stage === key);
+    return b;
+  }));
+  document.querySelectorAll("nav [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view));
+  $("#title").textContent = view === "jobs" ? STAGES.find(([k]) => k === stage)[1] : TITLES[view];
+
+  const text = $("#search").value.toLowerCase();
+  const jobs = state.jobs.filter((j) => inStage(j, stage)
+      && (!$("#home").checked || j.reasons.some((r) => r.includes("Venezuela")))
+      && (!$("#mailonly").checked || j.emails.length)
+      && (!$("#remoteonly").checked || j.remote)
+      && `${j.title} ${j.company} ${j.source}`.toLowerCase().includes(text))
+    .sort((a, b) => b.score - a.score);
+  $("#list").replaceChildren(...jobs.slice(0, 200).map(row));
+  $("#manual").hidden = stage !== "local";
+  $("#manual").replaceChildren(el("p", { textContent: "Sitios que el bot no puede leer o conviene revisar tú. Si creas allí una alerta por correo, job-bot la lee y añade las vacantes:" }),
+    ...(state.manuales ?? []).map((m) => el("div", {}, el("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", textContent: m.nombre }),
+      el("span", { className: "meta", textContent: m.nota ? ` · ${m.nota}` : "" }))));
+  if (!jobs.length) $("#list").append(el("p", { className: "meta", textContent: "Nada aquí todavía. Pulsa «Buscar vacantes» o cambia los filtros." }));
+  if (!jobs.some((j) => j.id === selected)) {
+    selected = null;
+    $("#detail").replaceChildren(el("p", { className: "meta", textContent: "Elige una vacante para ver la carta, la descripción y postular." }));
+    if (view === "jobs" && jobs[0] && innerWidth > 900) showDetail(jobs[0]);
+  }
+  $("#mode").className = "mode" + (state.modoReal ? " real" : "");
+  $("#mode").textContent = state.modoReal ? "● Correos reales activados" : "○ Modo prueba: no se envía nada";
+  const byMail = state.jobs.filter((j) => j.status === "nueva" && j.emails.length).length;
+  const send = $('[data-run="enviar"]');
+  send.hidden = !byMail;
+  send.textContent = `Enviar correos (${byMail})`;
+  $("#busy").textContent = state.busy ? state.busy + "…" : "";
+  document.querySelectorAll("[data-run]").forEach((b) => (b.disabled = !!state.busy));
+  $("#log").textContent = state.log.join("\n") || "Sin actividad todavía.";
+}
+
+let last = "";
+async function refresh(force) {
+  const text = await (await fetch("/api/estado")).text();
+  if (text === last && force !== true) return;
+  last = text;
+  state = JSON.parse(text);
+  render();
+}
+
+const FIELDS = {
+  "f-perfil": [["nombre","Nombre"],["apellido","Apellido"],["telefono","Teléfono"],["direccion","Dirección"],["ciudad","Ciudad"],["estado","Estado"],["codigoPostal","Código postal"],["pais","País"],["portfolio","Portfolio"],["linkedin","LinkedIn"],["github","GitHub"]],
+  "f-pago": [["salarioMin","Sueldo mínimo (USD/mes)"],["salarioMax","Sueldo máximo (USD/mes)"],["salarioCampoNumerico","Cifra para casillas numéricas"],["aniosExperiencia","Años de experiencia"],["maxCorreosDia","Correos por día (máx. 10)"]],
+};
+function fillSettings(s) {
+  for (const [box, fields] of Object.entries(FIELDS)) {
+    $("#" + box).replaceChildren(...fields.map(([name, label]) =>
+      el("label", { textContent: label }, el("input", { name, value: s.perfil[name] ?? "", type: box === "f-pago" ? "number" : "text", min: 0 }))));
+  }
+  const f = $("#form").elements;
+  f.gmailUser.value = s.gmailUser;
+  f.gmailPassword.value = "";
+  f.gmailPassword.placeholder = s.hasPassword ? "Guardada (déjala vacía para no cambiarla)" : "16 caracteres";
+  f.modoReal.checked = s.modoReal;
+  $("#cvinfo").textContent = `CV español: ${s.cv.es ? "listo" : "FALTA"} · CV inglés: ${s.cv.en ? "listo" : "FALTA"} (carpeta cv/)`;
+}
+async function getSettings() {
+  const s = await (await fetch("/api/ajustes")).json();
+  const missing = [!s.gmailUser && "tu Gmail", !s.hasPassword && "la contraseña de aplicación"].filter(Boolean);
+  $("#banner").hidden = !missing.length;
+  $("#banner span").textContent = `Para enviar correos falta ${missing.join(" y ")}.`;
+  return s;
+}
+const loadSettings = async () => fillSettings(await getSettings());
+
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  if (f.modoReal.checked && !state.modoReal && !confirm("Desde ahora se enviarán correos reales con tu CV. ¿Seguro?")) return;
+  const perfil = Object.fromEntries(Object.values(FIELDS).flat().map(([name]) => [name, f[name].value]));
+  const result = await post("/api/ajustes", { perfil, gmailUser: f.gmailUser.value, gmailPassword: f.gmailPassword.value, modoReal: f.modoReal.checked });
+  if (result.error) return;
+  $("#saved").textContent = "Guardado.";
+  await loadSettings(); refresh(true);
+};
+document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => show(b.dataset.view)));
+document.querySelectorAll("[data-run]").forEach((b) => (b.onclick = async () => {
+  if (b.dataset.run === "enviar" && state.modoReal && !confirm("Se enviarán correos reales con tu CV. ¿Seguir?")) return;
+  await post("/api/" + b.dataset.run);
+  refresh(true);
+}));
+["#home", "#mailonly", "#remoteonly", "#search"].forEach((s) => ($(s).oninput = render));
+$("#copy").onclick = async () => { await navigator.clipboard.writeText($("#cmd").textContent); $("#copy").textContent = "Copiado"; };
+refresh(true); getSettings();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
