@@ -3,135 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>job-bot · mesa de despacho</title>
+<title>job-bot · tu búsqueda</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Azeret+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-:root { color-scheme:light dark; --paper:#f3f1e8; --card:#fff; --soft-bg:#eceadf; --ink:#14231d; --soft:#56655d; --line:#ddd9c8; --field:#cfcbb9;
-  --rail:#12211b; --rail-ink:#dfe8e1; --go:#c4430f; --brand:#ff6b35; --ok:#1b6b45; --warn:#8a5200; --shadow:0 10px 30px #14231d14; }
-@media (prefers-color-scheme: dark) { :root { --paper:#0d1411; --card:#15201b; --soft-bg:#1f2d26; --ink:#e8efea; --soft:#9aaba1; --line:#27362e; --field:#35473e;
-  --rail:#08100c; --go:#d2501a; --ok:#5fd39c; --warn:#e9ad45; --shadow:none; } }
+:root { color-scheme:light; --bg:#f6f3ea; --card:#fff; --tint:#ece8db; --ink:#101c17; --soft:#55645c; --line:#dfdacb; --field:#cbc6b3;
+  --go:#c4430f; --go-soft:#fde8de; --hero:#12261d; --hero-ink:#f1f6f2; --lime:#d6f36b; --ok:#17663f; --ok-soft:#e0f3e8; --warn:#854d00; --shadow:0 12px 32px #101c1718; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#0c1210; --card:#151e1a; --tint:#202b26; --ink:#eaf1ec; --soft:#9daea4; --line:#283630; --field:#384a41;
+  --go:#d9531c; --go-soft:#3a1d10; --hero:#1b3227; --ok:#66d8a0; --ok-soft:#133024; --warn:#ecb04c; --shadow:none; }
 * { box-sizing:border-box; }
-body { margin:0; font:15px/1.55 "Atkinson Hyperlegible", Verdana, sans-serif; color:var(--ink); background:var(--paper);
-  display:grid; grid-template-columns:240px minmax(0,1fr); min-height:100vh; }
-h1,h2,h3,.brand { font-family:"Bricolage Grotesque", "Trebuchet MS", sans-serif; line-height:1.15; margin:0; }
-.mono { font-family:"Azeret Mono", Consolas, monospace; }
-a { color:inherit; } code { font-family:"Azeret Mono", Consolas, monospace; font-size:13px; word-break:break-all; }
-:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+body { margin:0; font:16px/1.5 "Atkinson Hyperlegible", Verdana, sans-serif; color:var(--ink); background:var(--bg); }
+h1,h2,h3,.brand,.big { font-family:"Bricolage Grotesque", "Trebuchet MS", sans-serif; line-height:1.1; margin:0; }
+a { color:inherit; } code { font-size:14px; word-break:break-all; }
+:focus-visible { outline:3px solid var(--go); outline-offset:2px; }
 [hidden] { display:none !important; }
-
-nav { background:var(--rail); color:var(--rail-ink); padding:24px 14px; display:flex; flex-direction:column; gap:4px; position:sticky; top:0; height:100vh; overflow:auto; }
-.brand { font-size:28px; font-weight:800; padding:0 12px 14px; } .brand i { color:var(--brand); font-style:normal; }
-#stages { display:flex; flex-direction:column; gap:4px; }
-nav button { all:unset; box-sizing:border-box; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:44px; padding:0 12px; border-radius:10px; white-space:nowrap; }
-nav button:hover { background:#ffffff14; } nav button:focus-visible { outline:3px solid var(--brand); }
-nav button[aria-current="true"] { background:#e4ede7; color:#12211b; font-weight:700; }
-nav .sep { font-size:12px; color:#8fa397; letter-spacing:.14em; padding:18px 12px 4px; }
-.mode { margin-top:auto; border:1px dashed #ffffff44; border-radius:12px; padding:12px; font-size:13px; }
-.mode.real { border-style:solid; border-color:var(--brand); }
-
-main { padding:28px clamp(14px,3vw,32px) 60px; min-width:0; }
-.top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px; }
-.top h1 { font-size:34px; } .top #count { margin-right:auto; color:var(--soft); }
-.btn, input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--field); border-radius:12px; min-height:44px; padding:0 14px; }
-.btn { cursor:pointer; font-weight:700; transition:transform .12s, border-color .12s, filter .12s; }
-.btn:hover { border-color:var(--ink); } .btn:active { transform:translateY(1px); }
+.btn, input, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--field); border-radius:12px; min-height:44px; padding:0 16px; }
+.btn { cursor:pointer; font-weight:700; white-space:nowrap; } .btn:hover { border-color:var(--ink); }
 .btn.go { background:var(--go); border-color:var(--go); color:#fff; } .btn.go:hover { filter:brightness(1.1); }
-.btn.link { background:none; border-color:transparent; text-decoration:underline; padding:0 6px; }
+.btn.quiet { background:transparent; border-color:transparent; color:var(--soft); } .btn.quiet:hover { background:var(--tint); border-color:transparent; color:var(--ink); }
+.btn.big-btn { min-height:56px; padding:0 26px; font-size:18px; border-radius:16px; }
 .btn:disabled { opacity:.45; cursor:default; }
 input[type=checkbox] { min-height:0; width:18px; height:18px; accent-color:var(--go); }
-.banner { border:1px solid var(--go); border-radius:14px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+kbd { font:700 12px/1 monospace; border:1px solid currentColor; border-radius:5px; padding:3px 6px; opacity:.7; margin-left:8px; }
+.meta { color:var(--soft); font-size:14px; }
+
+header { position:sticky; top:0; z-index:10; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+header .in { max-width:1120px; margin:auto; display:flex; align-items:center; gap:6px; padding:10px 20px; flex-wrap:wrap; }
+.brand { font-size:24px; font-weight:800; margin-right:14px; } .brand i { color:var(--go); font-style:normal; }
+.tab { font:inherit; font-weight:700; color:var(--soft); background:none; border:0; border-radius:99px; min-height:42px; padding:0 16px; cursor:pointer; }
+.tab:hover { background:var(--tint); color:var(--ink); }
+.tab[aria-current="true"] { background:var(--ink); color:var(--bg); }
+.spacer { margin-left:auto; }
+.more { position:relative; } .more summary { list-style:none; cursor:pointer; min-height:44px; min-width:44px; display:flex; align-items:center; justify-content:center; border-radius:12px; font-weight:700; }
+.more summary:hover { background:var(--tint); }
+.more div { position:absolute; right:0; top:50px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:8px; display:flex; flex-direction:column; min-width:200px; }
+.more div button { justify-content:flex-start; text-align:left; }
+main { max-width:1120px; margin:auto; padding:24px 20px 90px; }
+.banner { border:1px solid var(--go); background:var(--go-soft); border-radius:14px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 .banner span { margin-right:auto; }
 
-.toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
-.toolbar input[type=search] { flex:1; min-width:220px; }
+.hero { background:var(--hero); color:var(--hero-ink); border-radius:28px; padding:clamp(24px,5vw,44px); display:flex; flex-wrap:wrap; gap:24px; align-items:flex-end; justify-content:space-between; }
+.hero h1 { font-size:clamp(32px,5.4vw,58px); font-weight:800; max-width:16ch; } .hero h1 em { font-style:normal; color:var(--lime); }
+.hero p { margin:12px 0 0; opacity:.82; }
+.hero .btn.go { font-size:19px; min-height:60px; padding:0 28px; border-radius:18px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:14px 0 34px; }
+.stat { font:inherit; color:inherit; text-align:left; cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px 20px; }
+.stat:hover { box-shadow:var(--shadow); border-color:var(--ink); }
+.stat .big { display:block; font-size:40px; font-weight:800; } .stat span:last-child { color:var(--soft); }
+.blocks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr)); gap:28px; align-items:start; }
+.blocks h2 { font-size:22px; margin-bottom:4px; } .blocks h2 + .meta { margin:0 0 12px; }
+.blocks > div { min-width:0; } .blocks .item { flex-wrap:wrap; } .blocks .item .open { flex-basis:100%; } .blocks .item .acts { margin-left:auto; }
+
+.item { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 12px 16px; margin-bottom:8px; }
+.item:hover { border-color:var(--field); box-shadow:var(--shadow); }
+.item .open { flex:1; min-width:0; display:flex; gap:14px; align-items:center; font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
+.pts { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:700; background:var(--tint); }
+.pts.high { background:var(--ok-soft); color:var(--ok); }
+.item .text { min-width:0; overflow-wrap:anywhere; } .item b { display:block; font-size:16px; line-height:1.3; }
+.item .acts { display:flex; gap:4px; flex:none; }
+.tag { display:inline-block; font-size:12px; font-weight:700; border-radius:6px; padding:1px 8px; margin:4px 6px 0 0; background:var(--tint); }
+.tag.ok { background:var(--ok-soft); color:var(--ok); } .tag.warn { color:var(--warn); }
+.empty { border:2px dashed var(--field); border-radius:18px; padding:30px 20px; text-align:center; color:var(--soft); }
+
+.stages { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; }
+.stages button, .pill span { display:flex; gap:8px; align-items:center; white-space:nowrap; font:700 14px "Atkinson Hyperlegible",sans-serif; color:inherit; min-height:40px; padding:0 14px; border-radius:99px; border:1px solid var(--field); background:var(--card); cursor:pointer; }
+.stages button[aria-current="true"], .pill input:checked + span { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+.toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; } .toolbar input[type=search] { flex:1; min-width:220px; min-height:50px; }
 .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center; }
-.pill { position:relative; }
-.pill input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
-.pill span { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:99px; border:1px solid var(--field); background:var(--card); font-weight:700; font-size:14px; }
-.pill input:checked + span { background:var(--ink); color:var(--paper); border-color:var(--ink); }
-.pill input:checked + span::before { content:"✓"; }
-.pill input:focus-visible + span { outline:3px solid var(--brand); outline-offset:2px; }
+.pill { position:relative; } .pill input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
+.pill input:checked + span::before { content:"✓"; } .pill input:focus-visible + span { outline:3px solid var(--go); outline-offset:2px; }
 
-.desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:18px; align-items:start; }
-.row { display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:14px; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;
-  background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:10px; overflow-wrap:anywhere; animation:in .35s both;
-  transition:box-shadow .15s, transform .15s; }
-@keyframes in { from { opacity:0; transform:translateY(8px); } }
-.row:hover { box-shadow:var(--shadow); transform:translateY(-1px); }
-.row[aria-current="true"] { border-color:var(--go); box-shadow:0 0 0 1px var(--go); }
-.logo { width:48px; height:48px; border-radius:12px; background:var(--rail); color:#f3f1e8; display:flex; align-items:center; justify-content:center; font:800 20px "Bricolage Grotesque", sans-serif; }
-.row h3 { font-size:17px; font-weight:500; }
-.score { font-weight:700; font-size:13px; white-space:nowrap; color:var(--soft); } .score.high { color:var(--ok); }
-.meta { color:var(--soft); font-size:14px; }
-.chip { display:inline-block; background:var(--soft-bg); border-radius:6px; padding:2px 9px; margin:8px 6px 0 0; font-size:13px; }
-.chip.ok { color:var(--ok); font-weight:700; } .chip.warn { color:var(--warn); }
+.scrim { position:fixed; inset:0; background:#0006; z-index:20; }
+.drawer { position:fixed; top:0; right:0; bottom:0; width:min(620px,100%); overflow:auto; background:var(--card); z-index:21; padding:0 26px 40px; box-shadow:var(--shadow); animation:slide .2s; overflow-wrap:anywhere; }
+@keyframes slide { from { transform:translateX(30px); opacity:0; } }
+.focus { position:fixed; inset:0; z-index:30; background:var(--bg); overflow:auto; padding:0 20px 140px; overflow-wrap:anywhere; }
+.focus .in { max-width:720px; margin:auto; }
+.bar { position:sticky; top:0; background:inherit; display:flex; gap:10px; align-items:center; justify-content:space-between; padding:14px 0; z-index:1; }
+.progress { flex:1; height:8px; background:var(--tint); border-radius:9px; overflow:hidden; } .progress i { display:block; height:100%; background:var(--go); }
+.focus h2 { font-size:clamp(28px,5vw,42px); margin:8px 0; } .drawer h2 { font-size:28px; margin:6px 0; }
+.desc { white-space:pre-line; line-height:1.7; }
+.letter { white-space:pre-wrap; background:var(--tint); border-radius:14px; padding:14px 16px; font-size:14px; }
+.drawer .acts, .dock { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.dock { position:fixed; left:0; right:0; bottom:0; margin:0; justify-content:center; padding:14px; background:var(--card); border-top:1px solid var(--line); }
+.toast { position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:40; background:var(--ink); color:var(--bg); border-radius:99px; padding:8px 10px 8px 20px; display:flex; gap:14px; align-items:center; box-shadow:var(--shadow); max-width:calc(100% - 24px); }
+.toast button { background:var(--lime); color:#101c17; border:0; min-height:38px; border-radius:99px; }
 
-.detail { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px; overflow-wrap:anywhere; }
-.detail h2 { font-size:28px; margin-bottom:4px; }
-.detail .actions { position:sticky; top:-26px; background:var(--card); display:flex; flex-wrap:wrap; gap:10px; padding:14px 0; margin-top:6px; border-bottom:1px solid var(--line); }
-.detail section { padding-top:8px; } .detail section h3 { font-size:18px; margin:12px 0 8px; }
-.detail .desc { white-space:pre-line; line-height:1.65; }
-.letter { white-space:pre-wrap; background:var(--soft-bg); border-radius:12px; padding:14px 16px; font-size:14px; }
-.back { display:none; }
-.empty { border:1px dashed var(--field); border-radius:16px; padding:32px 20px; text-align:center; color:var(--soft); }
-
-.panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:16px; max-width:760px; }
-.panel h2 { font-size:19px; margin-bottom:12px; }
-details.panel { max-width:none; padding:12px 18px; } details.panel summary { cursor:pointer; font-weight:700; min-height:28px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; margin-bottom:16px; max-width:760px; }
+.panel h2 { font-size:20px; margin-bottom:12px; }
+details.panel { max-width:none; padding:12px 18px; } details.panel summary { cursor:pointer; font-weight:700; }
 .links { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:6px 16px; margin-top:10px; }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
 .grid label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--soft); } .grid input { color:var(--ink); }
-pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consolas, monospace; }
+pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
 
-#login { position:fixed; inset:0; z-index:99; display:flex; flex-wrap:wrap; overflow:auto; background:var(--paper); color:var(--ink); }
-#login .hero { flex:1 1 420px; background:var(--rail); color:#e4ede7; padding:clamp(28px,5vw,56px); display:flex; flex-direction:column; justify-content:space-between; gap:32px; }
-#login .hero h1 { font-size:clamp(34px,5vw,58px); font-weight:800; margin-bottom:16px; } #login .hero p { max-width:440px; font-size:18px; color:#b9c9bf; margin:0; }
-#login .side { flex:1 1 360px; display:flex; align-items:center; justify-content:center; padding:32px 24px; }
-#login form { width:min(360px,100%); display:flex; flex-direction:column; gap:16px; } #login h2 { font-size:32px; }
-#login label { display:flex; flex-direction:column; gap:6px; font-weight:700; } #login input { height:48px; }
-#login .btn { height:50px; } #login [role=alert] { color:var(--warn); min-height:22px; }
+#login { position:fixed; inset:0; z-index:99; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:28px 18px; background:var(--hero); color:var(--hero-ink); }
+#login .brand { margin:0; font-size:28px; } #login h1 { font-size:clamp(34px,7vw,56px); font-weight:800; text-align:center; max-width:14ch; } #login h1 em { font-style:normal; color:var(--lime); }
+#login form { width:min(400px,100%); display:flex; flex-direction:column; gap:14px; background:var(--card); color:var(--ink); border-radius:24px; padding:26px; box-shadow:0 30px 70px #0005; }
+#login label { display:flex; flex-direction:column; gap:6px; font-weight:700; } #login input { height:50px; } #login [role=alert] { color:var(--warn); }
 
-@media (max-width:960px) {
-  .desk { grid-template-columns:1fr; }
-  .detail { display:none; }
-  body.open .detail { display:block; position:fixed; inset:0; z-index:20; max-height:none; border-radius:0; }
-  body.open .detail .actions { top:-26px; }
-  .back { display:inline-block; margin-bottom:12px; }
+@media (max-width:640px) {
+  header .in { padding:8px 12px; } .brand { margin-right:auto; } header nav { order:3; width:100%; display:flex; gap:4px; } header .spacer { margin-left:0; } #theme { display:none; }
+  main { padding:16px 12px 90px; } .item { flex-wrap:wrap; } .item .open { flex-basis:100%; } .item .acts { margin-left:auto; }
+  .dock .btn { flex:1; padding:0 8px; font-size:15px; } kbd { display:none; }
 }
-@media (max-width:720px) {
-  body { grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; }
-  nav { position:sticky; z-index:10; height:auto; flex-direction:row; align-items:center; padding:8px; overflow-x:auto; }
-  #stages { flex-direction:row; } nav .sep, .brand, .mode { display:none; }
-  .row { grid-template-columns:minmax(0,1fr) auto; } .logo { display:none; }
-}
-@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
 </style>
 </head>
 <body>
-<nav>
+<header><div class="in">
   <div class="brand">job<i>·</i>bot</div>
-  <div class="sep">VACANTES</div>
-  <div id="stages"></div>
-  <div class="sep">BOT</div>
-  <button data-view="datos">Mis datos</button>
-  <button data-view="auto">Automático</button>
-  <button data-view="log">Actividad</button>
-  <div class="mode" id="mode"></div>
-</nav>
+  <nav aria-label="Secciones">
+    <button class="tab" data-view="home">Inicio</button>
+    <button class="tab" data-view="jobs">Vacantes</button>
+  </nav>
+  <span class="meta spacer" id="busy" role="status"></span>
+  <button class="btn" data-run="enviar" hidden>Enviar correos</button>
+  <button class="btn" data-run="buscar">Buscar ahora</button>
+  <button class="btn quiet" id="theme" aria-label="Cambiar entre claro y oscuro">◐</button>
+  <details class="more" id="more"><summary aria-label="Más opciones">•••</summary><div>
+    <button class="btn quiet" data-view="datos">Mis datos</button>
+    <button class="btn quiet" data-view="auto">Automático</button>
+    <button class="btn quiet" data-view="log">Actividad</button>
+    <span class="meta" id="mode"></span>
+  </div></details>
+</div></header>
+
 <main>
-  <div class="top">
-    <h1 id="title"></h1>
-    <span id="count"></span>
-    <span class="meta" id="busy" role="status"></span>
-    <button class="btn go" data-run="buscar">Buscar vacantes</button>
-    <button class="btn" data-run="enviar" hidden>Enviar correos</button>
-  </div>
   <div class="banner" id="banner" hidden><span></span><button class="btn" data-view="datos">Completar ahora</button></div>
 
-  <section data-page="jobs">
+  <section data-page="home">
+    <div class="hero"><div><h1 id="headline">Cargando…</h1><p id="sub"></p></div>
+      <button class="btn go" id="start">Revisar una por una →</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="blocks">
+      <div><h2>Las mejores para ti</h2><p class="meta">Remotas y con más encaje.</p><div id="top"></div></div>
+      <div><h2>Te quedaron abiertas</h2><p class="meta">¿La enviaste? Márcala y limpia la lista.</p><div id="pending"></div></div>
+    </div>
+  </section>
+
+  <section data-page="jobs" hidden>
+    <div class="stages" id="stages"></div>
     <div class="toolbar">
-      <input type="search" id="search" placeholder="Buscar puesto, empresa o tecnología" aria-label="Buscar">
+      <input type="search" id="search" placeholder="Buscar puesto, empresa o tecnología (tecla /)" aria-label="Buscar">
       <select id="source" aria-label="Fuente"><option value="">Todas las fuentes</option></select>
       <select id="sort" aria-label="Orden"><option value="score">Mejor encaje</option><option value="date">Más recientes</option></select>
     </div>
@@ -140,10 +153,11 @@ pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consola
       <label class="pill"><input type="checkbox" id="home"><span>Venezuela / RD</span></label>
       <label class="pill"><input type="checkbox" id="mailonly"><span>Por correo</span></label>
       <label class="pill"><input type="checkbox" id="junior"><span>Junior</span></label>
-      <button type="button" class="btn link" id="clear" hidden>Limpiar filtros</button>
+      <button type="button" class="btn quiet" id="clear" hidden>Limpiar filtros</button>
+      <span class="meta spacer" id="count"></span>
     </div>
     <details class="panel" id="manual" hidden></details>
-    <div class="desk"><div id="list"></div><aside class="detail" id="detail"></aside></div>
+    <div id="list"></div>
   </section>
 
   <section data-page="datos" hidden>
@@ -170,16 +184,17 @@ pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consola
       <p class="meta">Instalar una vez: abre <code>brave://extensions</code>, activa «Modo de desarrollador», pulsa «Cargar descomprimida» y elige la carpeta <code>Documents\job-bot\extension</code>.</p>
       <p><b>No toca:</b> LinkedIn, Indeed, términos ni botones de enviar.</p>
     </div>
-    <div class="panel"><h2>Que corra cada día a las 9:00</h2>
-      <p>Pega esto una vez en PowerShell. La PC debe estar encendida (si no, corre al encenderla).</p>
-      <p><code id="cmd">powershell -ExecutionPolicy Bypass -File "$HOME\Documents\job-bot\programar.ps1"</code></p>
-      <button class="btn" type="button" id="copy">Copiar comando</button>
-    </div>
   </section>
 
   <section data-page="log" hidden><div class="panel"><pre id="log"></pre></div>
     <button class="btn" data-run="rebotes">Revisar rebotes</button></section>
 </main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="detail" hidden aria-label="Detalle de la vacante"></aside>
+<div class="focus" id="focus" hidden role="dialog" aria-label="Revisar una por una"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
 <style>[data-view="datos"],[data-view="auto"],[data-run],#banner,#mode{display:none!important}</style>
 <script>window.JOB_BOT={"url":"https://rvjpovsgkwcowmnnliqb.supabase.co","key":"sb_publishable_-427Tn2E8EU03sAhsWJ77g_kB_7CAFW"};
 // Version en la nube: la misma interfaz, pero /api/... se responde desde Supabase con tu sesion.
@@ -244,14 +259,11 @@ pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consola
     if (document.getElementById("login")) return;
     const box = document.createElement("div");
     box.id = "login";
-    box.innerHTML = `<div class="hero"><div class="brand">job<i>·</i>bot</div>
-      <div><h1>Tu búsqueda,<br>ordenada.</h1><p>Las vacantes remotas y las de Venezuela y RD, revisadas cada día. Tú decides a cuáles postular.</p></div>
-      <p>Busca solo a las 9:00 · Nunca envía formularios</p></div>
-      <div class="side"><form><h2>Entrar</h2>
-      <label>Correo <input name="email" type="email" autocomplete="username" required></label>
+    box.innerHTML = `<div class="brand">job<i>·</i>bot</div><h1>Tu próximo trabajo, <em>sin perder tiempo.</em></h1>
+      <form><label>Correo <input name="email" type="email" autocomplete="username" required></label>
       <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="btn go">Entrar</button><span role="alert"></span>
-      <span class="meta">Acceso privado: solo tu usuario puede ver los datos.</span></form></div>`;
+      <button class="btn go big-btn">Entrar</button><span role="alert"></span>
+      <span class="meta">Acceso privado: solo tu usuario puede ver los datos.</span></form>`;
     const form = box.querySelector("form");
     form.onsubmit = async (event) => {
       event.preventDefault();
@@ -268,9 +280,10 @@ pre { white-space:pre-wrap; margin:0; font:500 12.5px/1.8 "Azeret Mono", Consola
 </script>
 <script>
 const $ = (s) => document.querySelector(s);
-const STAGES = [["local","Venezuela / RD"],["nueva","Nuevas"],["manual","Requieren algo más"],["formulario","Formulario abierto"],["enviada","Enviadas"],["rebotada","Rebotadas"],["descartada","Descartadas"]];
-const TITLES = { datos:"Mis datos", auto:"Automático", log:"Actividad" };
-let state = { jobs: [], log: [] }, view = "jobs", stage = "nueva", selected = null;
+const STAGES = [["nueva","Nuevas"],["local","Venezuela / RD"],["manual","Piden algo más"],["formulario","Abiertas"],["enviada","Enviadas"],["rebotada","Rebotadas"],["descartada","Descartadas"]];
+const FILTERS = ["remoteonly", "home", "mailonly", "junior"];
+let state = { jobs: [], log: [] }, view = "home", stage = "nueva";
+let queue = null, position = 0; // modo "una por una"
 
 // Todo texto externo entra con textContent, nunca como HTML.
 function el(tag, props = {}, ...children) {
@@ -284,115 +297,190 @@ async function post(path, body = {}) {
   if (!res.ok) alert(data.error);
   return data;
 }
-
-function show(next, nextStage) {
-  view = next; if (nextStage) { stage = nextStage; selected = null; }
-  document.body.classList.remove("open");
-  document.querySelectorAll("[data-page]").forEach((s) => (s.hidden = s.dataset.page !== view));
-  if (view === "datos") loadSettings();
-  render();
-}
-
-const chips = (job) => [
-  ...job.reasons.map((r) => el("span", { className: "chip" + (r.includes("Venezuela") ? " ok" : ""), textContent: r })),
-  ...job.warnings.map((w) => el("span", { className: "chip warn", textContent: w })),
-  job.emails.length > 0 && el("span", { className: "chip ok", textContent: "Tiene correo" }),
-];
-
 const ago = (date) => {
   if (!date) return "";
   const days = Math.floor((Date.now() - new Date(date)) / 86400000);
   return days <= 0 ? "hoy" : days === 1 ? "ayer" : `hace ${days} días`;
 };
+const inStage = (j, s) => s === "local" ? j.local && ["nueva", "manual"].includes(j.status) : j.status === s;
+const byScore = (a, b) => b.score - a.score;
+const facts = (job) => [job.company, job.source, ago(job.publishedAt)].filter(Boolean).join(" · ");
+const tags = (job) => [
+  job.remote && el("span", { className: "tag ok", textContent: "Remoto" }),
+  job.local && el("span", { className: "tag", textContent: "Venezuela / RD" }),
+  job.emails.length > 0 && el("span", { className: "tag ok", textContent: "Por correo" }),
+  ...job.reasons.filter((r) => r.startsWith("Stack") || r === "Junior").map((r) => el("span", { className: "tag", textContent: r.replace("Stack: ", "") })),
+  ...job.warnings.map((w) => el("span", { className: "tag warn", textContent: w })),
+];
 
-function row(job, i) {
-  const node = el("button", { className: "row", onclick: () => { document.body.classList.add("open"); showDetail(job); } },
-    el("span", { className: "logo", textContent: (job.company.match(/[\p{L}\p{N}]/u)?.[0] ?? "?").toUpperCase(), ariaHidden: "true" }),
-    el("div", {}, el("h3", { textContent: job.title }),
-      el("div", { className: "meta", textContent: [job.company, job.source, ago(job.publishedAt)].filter(Boolean).join(" · ") }),
-      el("div", {}, job.remote && el("span", { className: "chip ok", textContent: "Remoto" }), ...chips(job))),
-    el("span", { className: "score" + (job.score >= 60 ? " high" : ""), textContent: `${job.score} pts`, title: "Qué tanto encaja contigo" }));
-  node.setAttribute("aria-current", job.id === selected);
-  node.style.animationDelay = Math.min(i, 8) * 30 + "ms";
-  node.dataset.id = job.id;
-  return node;
-}
-
-async function showDetail(job) {
-  selected = job.id;
-  document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-current", r.dataset.id === selected));
-  const mail = await post("/api/vista", { id: job.id });
-  if (selected !== job.id) return;
-  const close = () => document.body.classList.remove("open");
-  const mark = (status) => async () => { await post("/api/marcar", { id: job.id, status }); selected = null; close(); refresh(true); };
-  $("#detail").replaceChildren(
-    el("button", { className: "btn back", textContent: "← Volver a la lista", onclick: close }),
-    el("h2", { textContent: job.title }),
-    el("div", { className: "meta", textContent: [job.company, job.source, job.location, ago(job.publishedAt)].filter(Boolean).join(" · ") }),
-    el("div", {}, ...chips(job)),
-    el("div", { className: "actions" },
-      el("button", { className: "btn go", textContent: "Abrir para postular ↗", onclick: async () => {
-        if (!/^https?:\/\//.test(job.url)) return;
-        window.open(job.url, "_blank", "noopener"); // pestaña normal de tu navegador
-        if (["nueva", "manual"].includes(job.status)) await post("/api/marcar", { id: job.id, status: "formulario" });
-        refresh(true);
-      } }),
-      el("button", { className: "btn", textContent: "Ya la envié", onclick: mark("enviada") }),
-      el("button", { className: "btn", textContent: job.status === "descartada" ? "Recuperar" : "Descartar", onclick: mark(job.status === "descartada" ? "nueva" : "descartada") })),
-    el("section", {}, el("h3", { textContent: "Cómo se postula" }), job.emails.length
-      ? el("div", {}, el("p", { className: "meta", textContent: `Por correo, a ${mail.to} · ${mail.subject}` }), el("div", { className: "letter", textContent: mail.text }))
-      : el("p", { textContent: "En su página, con formulario. No se envía correo." })),
-    el("section", {}, el("h3", { textContent: "Descripción" }), el("p", { className: "desc", textContent: mail.description || "Sin descripción guardada: ábrela para leerla." })));
-}
-
-const FILTERS = ["remoteonly", "home", "mailonly", "junior"];
-
-function render() {
-  const inStage = (j, s) => s === "local" ? j.local && ["nueva", "manual"].includes(j.status) : j.status === s;
-  const count = (s) => state.jobs.filter((j) => inStage(j, s)).length;
-  $("#stages").replaceChildren(...STAGES.map(([key, label]) => {
-    const b = el("button", { onclick: () => show("jobs", key) }, el("span", { textContent: label }), el("span", { className: "mono", textContent: count(key) }));
-    b.setAttribute("aria-current", view === "jobs" && stage === key);
-    return b;
-  }));
-  document.querySelectorAll("nav [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view));
-  $("#title").textContent = view === "jobs" ? STAGES.find(([k]) => k === stage)[1] : TITLES[view];
-
-  const sources = [...new Set(state.jobs.map((j) => j.source))].sort();
-  const picked = $("#source").value;
-  if ($("#source").options.length !== sources.length + 1) {
-    $("#source").replaceChildren(el("option", { value: "", textContent: "Todas las fuentes" }), ...sources.map((v) => el("option", { value: v, textContent: v })));
-    $("#source").value = picked;
+// Cambia el estado al instante y permite deshacer.
+let toastTimer;
+async function mark(job, status, message) {
+  const before = job.status;
+  job.status = status;
+  render();
+  clearTimeout(toastTimer);
+  if (message) {
+    $("#toast").replaceChildren(el("span", { textContent: message }), el("button", { className: "btn", textContent: "Deshacer", onclick: async () => {
+      $("#toast").hidden = true;
+      await mark(job, before);
+    } }));
+    $("#toast").hidden = false;
+    toastTimer = setTimeout(() => ($("#toast").hidden = true), 6000);
   }
+  await post("/api/marcar", { id: job.id, status });
+}
+function apply(job) {
+  if (!/^https?:\/\//.test(job.url)) return;
+  window.open(job.url, "_blank", "noopener"); // pestaña normal de tu navegador
+  if (["nueva", "manual"].includes(job.status)) mark(job, "formulario", "Abierta. Cuando la envíes, márcala.");
+}
+const discard = (job) => mark(job, "descartada", "Descartada.");
+const sent = (job) => mark(job, "enviada", "Marcada como enviada.");
+
+const buttons = (job, big) => {
+  const cls = big ? " big-btn" : "";
+  const key = (k) => big && el("kbd", { textContent: k });
+  return [
+    job.status === "descartada"
+      ? el("button", { className: "btn" + cls, textContent: "Recuperar", onclick: () => mark(job, "nueva", "Recuperada.") })
+      : el("button", { className: "btn quiet" + cls, onclick: () => (big ? step(() => discard(job)) : discard(job)) }, "Descartar", key("X")),
+    job.status !== "enviada" && el("button", { className: "btn" + cls, onclick: () => (big ? step(() => sent(job)) : sent(job)) }, "Ya la envié", key("E")),
+    el("button", { className: "btn go" + cls, onclick: () => (big ? step(() => apply(job)) : apply(job)) }, "Postular ↗", key("Enter")),
+  ];
+};
+
+function item(job) {
+  return el("div", { className: "item" },
+    el("button", { className: "open row", onclick: () => openDetail(job) },
+      el("span", { className: "pts" + (job.score >= 60 ? " high" : ""), textContent: job.score, title: "Puntos de encaje" }),
+      el("span", { className: "text" }, el("b", { textContent: job.title }), el("span", { className: "meta", textContent: facts(job) }), el("span", {}, el("br"), ...tags(job)))),
+    el("div", { className: "acts" }, ...buttons(job).filter(Boolean).filter((b) => stage !== "enviada" || view !== "jobs" || !b.textContent.startsWith("Descartar"))));
+}
+
+async function body(job) {
+  const info = await post("/api/vista", { id: job.id });
+  return [
+    el("h3", { textContent: "Cómo se postula" }),
+    job.emails.length
+      ? el("div", {}, el("p", { className: "meta", textContent: `Por correo, a ${info.to} · ${info.subject}` }), el("div", { className: "letter", textContent: info.text }))
+      : el("p", { textContent: "En su página, con formulario. No se envía correo." }),
+    el("h3", { textContent: "Descripción" }),
+    el("p", { className: "desc", textContent: info.description || "Sin descripción guardada: ábrela para leerla." }),
+  ];
+}
+
+function closeDetail() { $("#detail").hidden = $("#scrim").hidden = true; }
+async function openDetail(job) {
+  const extra = el("div");
+  const act = (b) => { b.addEventListener("click", closeDetail); return b; };
+  $("#detail").replaceChildren(
+    el("div", { className: "bar" }, el("button", { className: "btn", textContent: "← Volver", onclick: closeDetail })),
+    el("h2", { textContent: job.title }),
+    el("div", { className: "meta", textContent: [facts(job), job.location].filter(Boolean).join(" · ") }),
+    el("div", {}, ...tags(job)),
+    el("div", { className: "acts" }, ...buttons(job).filter(Boolean).map(act)),
+    extra);
+  $("#detail").hidden = $("#scrim").hidden = false;
+  $("#detail").scrollTop = 0;
+  extra.replaceChildren(...(await body(job)));
+}
+
+// Modo "una por una": una vacante en pantalla y tres decisiones.
+function startFocus() {
+  queue = state.jobs.filter((j) => j.status === "nueva" && j.remote).sort(byScore);
+  position = 0;
+  showFocus();
+}
+function closeFocus() { queue = null; $("#focus").hidden = true; }
+function step(action) { action?.(); position++; showFocus(); }
+async function showFocus() {
+  const job = queue[position];
+  const top = el("div", { className: "bar" }, el("button", { className: "btn", textContent: "Salir", onclick: closeFocus }),
+    el("div", { className: "progress" }, el("i", { style: `width:${queue.length ? (position / queue.length) * 100 : 100}%` })),
+    el("span", { className: "meta", textContent: `${Math.min(position + 1, queue.length)} de ${queue.length}` }));
+  $("#focus").hidden = false;
+  $("#focus").scrollTop = 0;
+  if (!job) {
+    $("#focus").replaceChildren(el("div", { className: "in" }, top, el("p", { className: "empty", textContent: "¡Listo! No quedan vacantes remotas nuevas por revisar." })));
+    return;
+  }
+  const extra = el("div");
+  $("#focus").replaceChildren(el("div", { className: "in" }, top,
+      el("h2", { textContent: job.title }),
+      el("div", { className: "meta", textContent: [facts(job), job.location, `${job.score} pts`].filter(Boolean).join(" · ") }),
+      el("div", {}, ...tags(job)), extra),
+    el("div", { className: "dock" }, ...buttons(job, true).filter(Boolean),
+      el("button", { className: "btn quiet big-btn", onclick: () => step() }, "Saltar", el("kbd", { textContent: "S" }))));
+  const content = await body(job);
+  if (queue?.[position] === job) extra.replaceChildren(...content);
+}
+
+function show(next, nextStage) {
+  view = next; if (nextStage) stage = nextStage;
+  closeDetail(); $("#more").open = false;
+  if (view === "datos") loadSettings();
+  render();
+  scrollTo(0, 0);
+}
+
+function filtered() {
   const text = $("#search").value.toLowerCase();
   const byDate = $("#sort").value === "date";
-  const jobs = state.jobs.filter((j) => inStage(j, stage)
+  return state.jobs.filter((j) => inStage(j, stage)
       && (!$("#home").checked || j.local || j.reasons.some((r) => r.includes("Venezuela")))
       && (!$("#mailonly").checked || j.emails.length)
-      && (!$("#remoteonly").checked || j.remote)
+      // En "Abiertas", "Enviadas" y "Descartadas" se ve todo: ahi se limpia.
+      && (!$("#remoteonly").checked || j.remote || !["nueva", "local", "manual"].includes(stage))
       && (!$("#junior").checked || /\b(junior|jr|trainee)\b/i.test(j.title))
       && (!$("#source").value || j.source === $("#source").value)
       && `${j.title} ${j.company} ${j.source} ${j.reasons.join(" ")}`.toLowerCase().includes(text))
-    .sort((a, b) => byDate ? String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")) : b.score - a.score);
-  $("#count").textContent = view === "jobs" ? `${jobs.length} ${jobs.length === 1 ? "vacante" : "vacantes"}` : "";
-  $("#clear").hidden = !(text || $("#source").value || FILTERS.some((id) => id !== "remoteonly" && $("#" + id).checked));
-  $("#list").replaceChildren(...jobs.slice(0, 200).map(row));
-  if (!jobs.length) $("#list").append(el("p", { className: "empty", textContent: count(stage) ? "Ninguna coincide con los filtros. Desmarca «Solo remoto» o limpia la búsqueda." : "Nada aquí todavía." }));
+    .sort((a, b) => byDate ? String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? "")) : byScore(a, b));
+}
 
-  $("#manual").hidden = stage !== "local" || view !== "jobs";
-  if (!$("#manual").dataset.n || Number($("#manual").dataset.n) !== (state.manuales ?? []).length) {
-    $("#manual").dataset.n = (state.manuales ?? []).length;
-    $("#manual").replaceChildren(el("summary", { textContent: "Otros sitios para revisar tú" }),
-      el("p", { className: "meta", textContent: "El bot no puede leerlos. Ábrelos y guarda las vacantes con la extensión." }),
-      el("div", { className: "links" }, ...(state.manuales ?? []).map((m) => el("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", textContent: m.nombre }))));
+const fill = (box, list, empty) => box.replaceChildren(...(list.length ? list.map(item) : [el("p", { className: "empty", textContent: empty })]));
+
+function render() {
+  document.querySelectorAll("[data-page]").forEach((s) => (s.hidden = s.dataset.page !== view));
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view));
+  const count = (s) => state.jobs.filter((j) => inStage(j, s)).length;
+  const fresh = state.jobs.filter((j) => j.status === "nueva" && j.remote);
+
+  if (view === "home") {
+    $("#headline").replaceChildren(...(fresh.length ? ["Tienes ", el("em", { textContent: `${fresh.length} vacantes remotas` }), " por revisar"] : ["Estás al día. ", el("em", { textContent: "Nada pendiente." })]));
+    $("#sub").textContent = `${count("enviada")} enviadas hasta ahora. El bot busca cada día a las 9:00.`;
+    $("#start").hidden = !fresh.length;
+    $("#stats").replaceChildren(...[["local", "en Venezuela / RD"], ["formulario", "abiertas sin enviar"], ["manual", "piden algo más"], ["enviada", "enviadas"]].map(([key, label]) =>
+      el("button", { className: "stat", onclick: () => show("jobs", key) }, el("span", { className: "big", textContent: count(key) }), el("span", { textContent: label }))));
+    fill($("#top"), [...fresh].sort(byScore).slice(0, 5), "No hay vacantes nuevas.");
+    fill($("#pending"), state.jobs.filter((j) => j.status === "formulario").sort(byScore).slice(0, 5), "Nada abierto. Bien.");
   }
-  if (!jobs.some((j) => j.id === selected)) {
-    selected = null;
-    document.body.classList.remove("open");
-    $("#detail").replaceChildren(el("p", { className: "empty", textContent: "Elige una vacante para ver la descripción y postular." }));
-    if (view === "jobs" && jobs[0] && innerWidth > 960) showDetail(jobs[0]);
+
+  if (view === "jobs") {
+    $("#stages").replaceChildren(...STAGES.map(([key, label]) => {
+      const b = el("button", { onclick: () => show("jobs", key) }, el("span", { textContent: label }), el("span", { textContent: count(key) }));
+      b.setAttribute("aria-current", stage === key);
+      return b;
+    }));
+    const sources = [...new Set(state.jobs.map((j) => j.source))].sort();
+    const picked = $("#source").value;
+    if ($("#source").options.length !== sources.length + 1) {
+      $("#source").replaceChildren(el("option", { value: "", textContent: "Todas las fuentes" }), ...sources.map((v) => el("option", { value: v, textContent: v })));
+      $("#source").value = picked;
+    }
+    const jobs = filtered();
+    $("#count").textContent = `${jobs.length} ${jobs.length === 1 ? "vacante" : "vacantes"}`;
+    $("#clear").hidden = !($("#search").value || $("#source").value || ["home", "mailonly", "junior"].some((id) => $("#" + id).checked));
+    fill($("#list"), jobs.slice(0, 150), count(stage) ? "Ninguna coincide. Desmarca «Solo remoto» o limpia la búsqueda." : "Nada aquí todavía.");
+    $("#manual").hidden = stage !== "local";
+    if (Number($("#manual").dataset.n ?? -1) !== (state.manuales ?? []).length) {
+      $("#manual").dataset.n = (state.manuales ?? []).length;
+      $("#manual").replaceChildren(el("summary", { textContent: "Otros sitios para revisar tú" }),
+        el("p", { className: "meta", textContent: "El bot no puede leerlos. Ábrelos y guarda las vacantes con la extensión." }),
+        el("div", { className: "links" }, ...(state.manuales ?? []).map((m) => el("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", textContent: m.nombre }))));
+    }
   }
-  $("#mode").className = "mode" + (state.modoReal ? " real" : "");
+
   $("#mode").textContent = state.modoReal ? "● Correos reales activados" : "○ Modo prueba: no se envía nada";
   const byMail = state.jobs.filter((j) => j.status === "nueva" && j.emails.length).length;
   const send = $('[data-run="enviar"]');
@@ -447,6 +535,12 @@ $("#form").onsubmit = async (e) => {
   $("#saved").textContent = "Guardado.";
   await loadSettings(); refresh(true);
 };
+
+const theme = (name) => { document.documentElement.dataset.theme = name; localStorage.setItem("jobbot-tema", name); };
+theme(localStorage.getItem("jobbot-tema") || "light");
+$("#theme").onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#start").onclick = startFocus;
+$("#scrim").onclick = closeDetail;
 document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => show(b.dataset.view)));
 document.querySelectorAll("[data-run]").forEach((b) => (b.onclick = async () => {
   if (b.dataset.run === "enviar" && state.modoReal && !confirm("Se enviarán correos reales con tu CV. ¿Seguir?")) return;
@@ -454,10 +548,23 @@ document.querySelectorAll("[data-run]").forEach((b) => (b.onclick = async () => 
   refresh(true);
 }));
 ["#home", "#mailonly", "#remoteonly", "#junior", "#source", "#sort", "#search"].forEach((s) => ($(s).oninput = render));
-$("#clear").onclick = () => { $("#search").value = ""; $("#source").value = ""; ["#home", "#mailonly", "#junior"].forEach((s) => ($(s).checked = false)); render(); };
-$("#copy").onclick = async () => { await navigator.clipboard.writeText($("#cmd").textContent); $("#copy").textContent = "Copiado"; };
+$("#clear").onclick = () => { $("#search").value = ""; $("#source").value = ""; FILTERS.slice(1).forEach((id) => ($("#" + id).checked = false)); render(); };
+
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape") { closeFocus(); closeDetail(); return; }
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (queue?.[position]) {
+    const job = queue[position], k = e.key.toLowerCase();
+    if (k === "x") step(() => discard(job));
+    else if (k === "e") step(() => sent(job));
+    else if (k === "s" || k === "arrowright") step();
+    else if (k === "enter" && !e.repeat) { e.preventDefault(); step(() => apply(job)); }
+  } else if (e.key === "/") { e.preventDefault(); show("jobs"); $("#search").focus(); }
+});
+
 refresh(true); getSettings();
-setInterval(refresh, 3000);
+setInterval(refresh, window.JOB_BOT ? 60000 : 3000); // en la nube no hace falta preguntar tan seguido
 </script>
 </body>
 </html>
