@@ -233,7 +233,7 @@ pre { white-space:pre-wrap; margin:0; font:13px/1.8 monospace; }
       rows.push(...page);
       if (page.length < 1000) break;
     }
-    const state = Object.fromEntries((await db("state?select=key,data")).map((r) => [r.key, r.data]));
+    const state = Object.fromEntries((await db("state?select=key,data&key=neq.extension")).map((r) => [r.key, r.data]));
     return { jobs: rows.map(({ data: { description, mail, ...job } }) => job), log: (state.log ?? []).slice(-60).reverse(), manuales: state.manuales ?? [], busy: "", modoReal: false };
   }
 
